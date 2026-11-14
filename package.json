@@ -37,11 +37,8 @@
   "devDependencies": {
     "@astrojs/mdx": "^4.3.13",
     "@astrojs/netlify": "^6.6.3",
-    "@astrojs/partytown": "^2.1.4",
-    "@eslint/eslintrc": "^3.3.3",
     "@eslint/js": "^9.39.1",
     "@iconify-json/lucide": "^1.2.79",
-    "@types/sanitize-html": "^2.16.0",
     "@typescript-eslint/eslint-plugin": "^8.49.0",
     "@typescript-eslint/parser": "^8.49.0",
     "astro": "^5.16.5",
@@ -56,13 +53,13 @@
     "prettier-plugin-astro": "^0.14.1",
     "prettier-plugin-css-order": "^2.1.2",
     "prettier-plugin-tailwindcss": "^0.7.2",
-    "sanitize-html": "^2.17.0",
     "sass": "^1.95.1",
     "svgo": "^4.0.0",
     "tailwindcss": "^4.1.17"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.1.17",
-    "accessible-astro-components": "^5.0.3"
+    "accessible-astro-components": "^5.8.0",
+    "accessible-astro-launcher": "^2.0.0"
   }
 }

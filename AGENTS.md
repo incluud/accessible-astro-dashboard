@@ -20,7 +20,6 @@ Check `package.json` for current version and all dependencies.
 - `@astrojs/mdx` - MDX support
 - `@astrojs/netlify` - Netlify SSR adapter
 - `astro-icon` - Icon system (using Lucide icon set)
-- `sanitize-html` - Form data sanitization
 - ESLint with `eslint-plugin-jsx-a11y` - Accessibility linting
 - Prettier with Astro and Tailwind plugins - Code formatting
 
@@ -234,7 +233,6 @@ The `src/middleware.ts` file contains a simple authentication demo that:
 ### Current Security Measures
 
 - **Cookies**: Using httpOnly, secure, sameSite strict for auth token
-- **Form Data**: Using `sanitize-html` package for user input sanitization
 - **Dependencies**: Keep updated for security patches
 
 ### Protected Routes
