@@ -1,12 +1,40 @@
 ---
 import DefaultLayout from '@layouts/DefaultLayout.astro'
-import { Heading } from 'accessible-astro-components'
+import { Button, Drawer, Heading, ToastProvider, Tooltip } from 'accessible-astro-components'
 ---
 
 <DefaultLayout title="Dashboard">
   <div class="px-4 py-8">
     <Heading level="h1" size="h4">Dashboard</Heading>
-    <p>Welcome to the dashboard. This is where you can manage your account and settings.</p>
+    <p>
+      Welcome to the dashboard. This is where you can manage your account and settings.
+      <Tooltip id="dashboard-tooltip" position="right">
+        Please enter your personal API key
+        <span slot="tooltip">
+          Find it here
+          <a href="/settings">Settings</a>
+          sdf
+        </span>
+      </Tooltip>
+    </p>
+
+    <Tooltip id="dashboard-tooltip-2">
+      Please enter your personal API key
+      <span slot="tooltip">Find it here</span>
+    </Tooltip>
+
+    <div class="mt-6 flex flex-wrap gap-3">
+      <Button id="dashboard-drawer-trigger">Open drawer example</Button>
+      <Button id="dashboard-toast-success-trigger" type="secondary" variant="outlined"> Show success toast </Button>
+      <Button id="dashboard-toast-info-trigger" type="info" variant="outlined">Show info toast</Button>
+      <Button id="dashboard-toast-warning-trigger" type="warning" variant="outlined"> Show warning toast </Button>
+      <Button id="dashboard-toast-error-trigger" type="error" variant="outlined"> Show error toast </Button>
+      <Button id="dashboard-toast-persistent-trigger" variant="outlined"> Show persistent toast </Button>
+      <Button id="dashboard-toast-dismiss-all-trigger" variant="outlined"> Dismiss all toasts </Button>
+      <ToastProvider position="bottom-right" duration={5000} maxToasts={5} />
+    </div>
+
+    <Drawer title="Quick actions example" triggerId="dashboard-drawer-trigger" />
     <div class="my-8 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
       <div class="rounded-lg border border-neutral-200 p-4">
         <Heading level="h2" size="h5">Recent Activity</Heading>
@@ -23,3 +51,43 @@ import { Heading } from 'accessible-astro-components'
     </div>
   </div>
 </DefaultLayout>
+
+<script>
+  const successTrigger = document.querySelector<HTMLButtonElement>('#dashboard-toast-success-trigger')
+  const infoTrigger = document.querySelector<HTMLButtonElement>('#dashboard-toast-info-trigger')
+  const warningTrigger = document.querySelector<HTMLButtonElement>('#dashboard-toast-warning-trigger')
+  const errorTrigger = document.querySelector<HTMLButtonElement>('#dashboard-toast-error-trigger')
+  const persistentTrigger = document.querySelector<HTMLButtonElement>('#dashboard-toast-persistent-trigger')
+  const dismissAllTrigger = document.querySelector<HTMLButtonElement>('#dashboard-toast-dismiss-all-trigger')
+
+  successTrigger?.addEventListener('click', () => {
+    window.toast?.success('Saved successfully.')
+  })
+
+  infoTrigger?.addEventListener('click', () => {
+    window.toast?.info('Heads up: your session will refresh in 2 minutes.')
+  })
+
+  warningTrigger?.addEventListener('click', () => {
+    window.toast?.warning(
+      'Storage is almost full. Consider deleting old files. Alternatively, you can upgrade your plan.',
+    )
+  })
+
+  errorTrigger?.addEventListener('click', () => {
+    window.toast?.error('Could not save your changes. Please try again.')
+  })
+
+  persistentTrigger?.addEventListener('click', () => {
+    window.toast?.show({
+      message: 'Background sync is running.',
+      type: 'default',
+      dismissible: true,
+      duration: 0,
+    })
+  })
+
+  dismissAllTrigger?.addEventListener('click', () => {
+    window.toast?.dismissAll()
+  })
+</script>

@@ -1,7 +1,9 @@
 ---
 import Logo from './Logo.astro'
 import { Avatar, Link } from 'accessible-astro-components'
+import { LauncherTrigger } from 'accessible-astro-launcher'
 import { Icon } from 'astro-icon/components'
+import LauncherConfig from './LauncherConfig.astro'
 
 interface Props {
   /**
@@ -68,14 +70,18 @@ const user = {
   name: 'Mark Teekman',
   role: 'Admin',
 }
+
+const allMenuItems = [...menuUpperItems, ...menuLowerItems]
 ---
+
+<LauncherConfig navigationItems={allMenuItems} />
 
 <div class="mobile-menu space-between flex items-center gap-2 px-4 py-2 md:hidden">
   <Logo />
   <button
     aria-expanded="false"
     aria-haspopup="true"
-    class="flex items-center gap-2 rounded-lg border-1 border-neutral-600 p-2"
+    class="flex items-center gap-2 rounded-lg border border-neutral-600 p-2"
   >
     <span>Menu</span>
     <Icon aria-hidden="true" name="lucide:menu" size="1.5rem" />
@@ -90,17 +96,14 @@ const user = {
     <li class="logo">
       <Logo />
     </li>
+    <li class="search">
+      <LauncherTrigger launcherId="dashboard-launcher" placeholder="Open launcher.." />
+    </li>
     <li class="toggle">
       <button aria-expanded="false">
         <Icon aria-hidden="true" name="lucide:panel-left-open" size="1.5rem" />
         <Icon aria-hidden="true" name="lucide:panel-left-close" size="1.5rem" />
         <span>Expand</span>
-      </button>
-    </li>
-    <li class="search">
-      <button aria-expanded="false">
-        <Icon aria-hidden="true" name="lucide:search" size="1.5rem" />
-        <span>Search</span>
       </button>
     </li>
     {
@@ -168,7 +171,7 @@ const user = {
 
 <script is:inline>
   const initializeNavigation = () => {
-    const mainNavigation = document.querySelector('nav')
+    const mainNavigation = document.querySelector('nav[aria-label="Main"]')
     if (!mainNavigation) return
 
     const toggleButton = mainNavigation.querySelector('.toggle button[aria-expanded]')
@@ -233,16 +236,22 @@ const user = {
 
   :root {
     --mobile-menu-height: 64px;
+    --navigation-bg: light-dark(var(--color-neutral-200), var(--color-neutral-800));
+    --interaction-color: light-dark(var(--color-secondary-200), var(--color-secondary-100));
+    --launcher-border: light-dark(var(--color-neutral-600), var(--color-neutral-500));
+    --launcher-highlight-border: var(--interaction-color);
+    --launcher-text-muted: var(--foreground-color);
   }
 
   .mobile-menu {
     position: relative;
     z-index: var(--z-index-2);
-    background-color: var(--color-neutral-800);
+    border-bottom: 1px solid light-dark(var(--color-neutral-600), var(--color-neutral-700));
+    background-color: var(--navigation-bg);
     inline-size: 100%;
     block-size: var(--mobile-menu-height);
 
-    button {
+    button:not(.launcher-trigger) {
       svg:first-of-type {
         display: block;
       }
@@ -270,6 +279,7 @@ const user = {
         opacity: 0;
         z-index: var(--z-index-1);
         inset: 0 0 auto 0;
+        border-bottom: 1px solid light-dark(var(--color-neutral-600), var(--color-neutral-700));
 
         @include breakpoint(m) {
           display: flex;
@@ -299,7 +309,7 @@ const user = {
         }
 
         a,
-        button {
+        button:not(.launcher-trigger) {
           display: flex;
           align-items: center;
           gap: var(--space-2xs);
@@ -319,6 +329,8 @@ const user = {
     }
 
     &:has(button[aria-expanded='true']) {
+      border-color: transparent;
+
       + nav {
         display: flex;
         position: absolute;
@@ -341,7 +353,10 @@ const user = {
 
     display: none;
     transition: inline-size var(--animation-speed-fast) var(--cubic-bezier);
-    background-color: var(--color-neutral-800);
+    border-right-width: 1px;
+    border-color: light-dark(var(--color-neutral-600), var(--color-neutral-700));
+    background-color: var(--navigation-bg);
+    color: var(--foreground-color);
 
     @include breakpoint(m) {
       display: flex;
@@ -355,6 +370,7 @@ const user = {
       @include breakpoint(m) {
         margin-inline-start: var(--space-xs);
         margin-block-start: var(--space-xs);
+        border-width: 1px;
         min-block-size: calc(100dvh - var(--space-around) / 2 - var(--space-xs));
       }
     }
@@ -364,7 +380,7 @@ const user = {
 
       @include breakpoint(m) {
         a,
-        button {
+        button:not(.launcher-trigger) {
           display: flex;
           align-items: center;
           gap: var(--space-2xs);
@@ -384,11 +400,16 @@ const user = {
             max-inline-size var(--animation-speed-fast) var(--cubic-bezier);
           max-inline-size: 200px;
         }
+
+        :global(.launcher-trigger .placeholder),
+        :global(.launcher-trigger .shortcut) {
+          display: flex;
+        }
       }
     }
 
     a,
-    button {
+    button:not(.launcher-trigger) {
       display: grid;
       position: relative;
       place-items: center;
@@ -399,13 +420,13 @@ const user = {
     }
 
     a::before,
-    button::before {
+    button:not(.launcher-trigger)::before {
       position: absolute;
       opacity: 0;
       transition: all var(--animation-speed-fast) var(--cubic-bezier);
       inset: 0;
       border-radius: inherit;
-      background-color: var(--color-secondary-100);
+      background-color: var(--interaction-color);
       pointer-events: none;
       content: '';
     }
@@ -421,7 +442,14 @@ const user = {
       white-space: nowrap;
     }
 
+    :global(.launcher-trigger .placeholder),
+    :global(.launcher-trigger .shortcut) {
+      display: none;
+    }
+
     &:has(.toggle button[aria-expanded='false']) {
+      --launcher-border: transparent;
+
       span {
         @include breakpoint(m) {
           @include sr-only;
@@ -436,12 +464,12 @@ const user = {
 
   li.search {
     margin-block-end: var(--space-xs);
-    border-block-end: 1px solid var(--color-neutral-600);
+    border-block-end: 1px solid light-dark(var(--color-neutral-600), var(--color-neutral-700));
     padding-block-end: var(--space-xs);
   }
 
   li.user {
-    border-block-start: 1px solid var(--color-neutral-600);
+    border-block-start: 1px solid light-dark(var(--color-neutral-600), var(--color-neutral-700));
     padding-block-start: var(--space-xs);
   }
 
@@ -457,7 +485,7 @@ const user = {
       display: grid;
     }
 
-    button {
+    button:not(.launcher-trigger) {
       svg:first-of-type {
         display: block;
       }
@@ -481,21 +509,13 @@ const user = {
   svg {
     position: relative;
     flex-shrink: 0;
-    color: var(--color-neutral-400);
-  }
-
-  a:where(:hover, :focus-visible)::before {
-    // opacity: 1 !important;
+    color: var(--foreground-color);
   }
 
   .is-active a,
   a:where(:hover, :focus-visible),
-  button:where(:hover, :focus-visible) {
+  button:not(.launcher-trigger):where(:hover, :focus-visible) {
     color: var(--foreground-color);
-
-    svg {
-      color: var(--foreground-color);
-    }
 
     &::before {
       opacity: 0.5 !important;

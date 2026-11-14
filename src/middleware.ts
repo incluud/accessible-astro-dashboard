@@ -26,7 +26,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
         // Set authentication cookie
         cookies.set('auth-token', 'authenticated', {
           httpOnly: true,
-          secure: true,
+          secure: url.protocol === 'https:',
           sameSite: 'strict',
           maxAge: 60 * 60 * 24 * 7, // 7 days
           path: '/',

@@ -1,0 +1,46 @@
+---
+import {
+  Launcher,
+  LauncherPreferences,
+  LauncherSwitch,
+  LauncherNav,
+  LauncherLink,
+} from 'accessible-astro-launcher'
+
+export interface Props {
+  navigationItems: Array<{
+    label: string
+    href: string
+  }>
+}
+
+const { navigationItems } = Astro.props as Props
+
+const launcherPreferenceItems = [
+  {
+    label: 'Dark mode',
+    onAction: 'toggle-dark-mode',
+  },
+  {
+    label: 'High contrast',
+    onAction: 'toggle-high-contrast',
+  },
+  {
+    label: 'Reduced motion',
+    onAction: 'toggle-reduced-motion',
+  },
+]
+---
+
+<Launcher id="dashboard-launcher">
+  <LauncherPreferences label="Preferences">
+    {launcherPreferenceItems.map((item) => (
+      <LauncherSwitch label={item.label} onAction={item.onAction} />
+    ))}
+  </LauncherPreferences>
+  <LauncherNav label="Navigate to">
+    {navigationItems.map((item) => (
+      <LauncherLink label={item.label} href={item.href} />
+    ))}
+  </LauncherNav>
+</Launcher>
