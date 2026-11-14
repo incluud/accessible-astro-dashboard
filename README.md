@@ -16,7 +16,7 @@ A ready-to-use, SEO and accessibility-focused Astro starter template. Built with
 
 ## (Accessibility) Features
 
-- Astro 5.13.0+
+- Astro 7.4.12+
 - Tailwind CSS 4.1+ support
 - TypeScript integration with path aliases for easier imports and content collections support
 - Prettier integration with `prettier-plugin-astro` and `prettier-plugin-tailwind`
@@ -59,14 +59,18 @@ A ready-to-use, SEO and accessibility-focused Astro starter template. Built with
 
 ## Getting started
 
+Use Node.js 24.22.3 or newer. If you use nvm, run `nvm install` and `nvm use` to select the version pinned in `.nvmrc`.
+
 Clone this theme locally and run any of the following commands in your terminal:
 
-| Command           | Action                                       |
-| :---------------- | :------------------------------------------- |
-| `npm install`     | Installs dependencies                        |
-| `npm run dev`     | Starts local dev server at `localhost:4321`  |
-| `npm run build`   | Build your production site to `./dist/`      |
-| `npm run preview` | Preview your build locally, before deploying |
+| Command                 | Action                                      |
+| :---------------------- | :------------------------------------------ |
+| `npm install`           | Installs dependencies                       |
+| `npm run dev`           | Starts local dev server at `localhost:4321` |
+| `npm run build`         | Build your production site to `./dist/`     |
+| `npx netlify-cli serve` | Build and preview Netlify output locally    |
+
+The Netlify SSR adapter does not support `astro preview` (`npm run preview`). Use the Netlify CLI command above for a local production preview.
 
 ## Accessible Astro projects
 

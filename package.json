@@ -5,6 +5,9 @@
   "author": "Incluud",
   "license": "MIT",
   "type": "module",
+  "engines": {
+    "node": ">=24.22.3"
+  },
   "homepage": "https://accessible-astro-dashboard.incluud.dev/",
   "scripts": {
     "dev": "astro dev",
@@ -35,14 +38,14 @@
     "url": "https://github.com/incluud/accessible-astro-dashboard/issues"
   },
   "devDependencies": {
-    "@astrojs/mdx": "^4.3.13",
-    "@astrojs/netlify": "^6.6.3",
+    "@astrojs/mdx": "^8.1.6",
+    "@astrojs/netlify": "^8.2.14",
     "@eslint/js": "^9.39.1",
     "@iconify-json/lucide": "^1.2.79",
     "@typescript-eslint/eslint-plugin": "^8.49.0",
     "@typescript-eslint/parser": "^8.49.0",
-    "astro": "^5.16.5",
-    "astro-compress": "^2.3.8",
+    "astro": "^7.4.12",
+    "astro-compress": "^2.4.3",
     "astro-eslint-parser": "^1.2.2",
     "astro-icon": "^1.1.5",
     "eslint": "^9.39.1",
@@ -55,10 +58,10 @@
     "prettier-plugin-tailwindcss": "^0.7.2",
     "sass": "^1.95.1",
     "svgo": "^4.0.0",
-    "tailwindcss": "^4.1.17"
+    "tailwindcss": "^4.3.5"
   },
   "dependencies": {
-    "@tailwindcss/vite": "^4.1.17",
+    "@tailwindcss/vite": "^4.3.5",
     "accessible-astro-components": "^5.8.0",
     "accessible-astro-launcher": "^2.0.0"
   }

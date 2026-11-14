@@ -14,7 +14,7 @@ Check `package.json` for current version and all dependencies.
 
 ### Key Dependencies
 
-- `astro` - Framework (Astro 5.x+)
+- `astro` - Framework (Astro 7.x)
 - `accessible-astro-components` - Core component library
 - `tailwindcss` - Styling (v4.x with Vite plugin)
 - `@astrojs/mdx` - MDX support
@@ -38,6 +38,8 @@ This project includes a simple demo authentication system via middleware:
 ⚠️ **Important**: The authentication in `src/middleware.ts` is for demonstration purposes only. In production, use proper authentication services (Auth.js, Supabase, Firebase Auth, etc.).
 
 ## Dev Environment Setup
+
+Use Node.js 24.22.3 or newer. Run `nvm install` and `nvm use` to install and select the version pinned in `.nvmrc`.
 
 1. **Install dependencies**:
 
@@ -63,10 +65,13 @@ This project includes a simple demo authentication system via middleware:
 
    Output: `./dist/`
 
-4. **Preview production build**:
+4. **Preview production build with the Netlify CLI**:
+
    ```bash
-   npm run preview
+   npx netlify-cli serve
    ```
+
+   The Netlify SSR adapter does not support `astro preview` (`npm run preview`).
 
 ### Workspace Development (Symlinked Components)
 
@@ -299,7 +304,7 @@ type(scope): subject
 
 1. Clear cache: `rm -rf node_modules/.astro node_modules/.vite`
 2. Reinstall: `rm -rf node_modules && npm install`
-3. Check Node version compatibility (Node 18+)
+3. Check Node version compatibility (Node 24.22.3+; run `nvm use`)
 
 ## Related Projects
 

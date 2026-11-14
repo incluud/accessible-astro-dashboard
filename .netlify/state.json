@@ -16,5 +16,6 @@
 			"postalCode": "2678"
 		},
 		"timestamp": 1794661248618
-	}
+	},
+	"dbConnectionString": "postgres://postgres@localhost:62882/postgres"
 }
