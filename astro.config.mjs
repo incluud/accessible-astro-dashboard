@@ -40,6 +40,6 @@ export default defineConfig({
   adapter: netlify(),
   compressHTML: true,
   site: 'https://accessible-astro-dashboard.incluud.dev',
-  integrations: [compress(), icon(), mdx()],
+  integrations: [compress(), icon({ iconDir: 'src/assets/img' }), mdx()],
   vite: enhanceConfigForWorkspace(viteConfig),
 })

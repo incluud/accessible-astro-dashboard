@@ -20,7 +20,7 @@ Check `package.json` for current version and all dependencies.
 - `@astrojs/mdx` - MDX support
 - `@astrojs/netlify` - Netlify SSR adapter
 - `astro-icon` - Icon system (using Lucide icon set)
-- ESLint with `eslint-plugin-jsx-a11y` - Accessibility linting
+- ESLint with `eslint-plugin-jsx-a11y-x` - Accessibility linting
 - Prettier with Astro and Tailwind plugins - Code formatting
 
 ## Authentication System
@@ -113,15 +113,15 @@ npm link accessible-astro-components
   - `prettier-plugin-astro`
   - `prettier-plugin-css-order`
   - `prettier-plugin-tailwindcss`
-- Run format manually: `npx prettier --write .`
+- Run formatting: `npm run format`; check formatting without changes: `npm run format:check`.
 
 ### Linting
 
 - **ESLint** configured with:
   - `@typescript-eslint/eslint-plugin`
   - `eslint-plugin-astro`
-  - `eslint-plugin-jsx-a11y` (strict accessibility rules)
-- Check manually: `npx eslint .`
+  - `eslint-plugin-jsx-a11y-x` (strict accessibility rules)
+- Run lint checks: `npm run lint`.
 
 ### Styling
 

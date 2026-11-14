@@ -417,7 +417,9 @@ const pageUsers = users
 
 <DefaultLayout title="Users">
   <div class="users-page px-4 py-8">
-    <Heading level="h1" size="h4">Users</Heading>
+    <Heading level="h1" size="h4">
+      Users
+    </Heading>
     <p class="mt-2 text-neutral-600">
       Manage user accounts, roles, and activity across the dashboard with this DataTable example. The view and delete
       actions are for demonstration purposes only and do not change user data.
@@ -434,69 +436,81 @@ const pageUsers = users
         <DataTableSearch slot="search" label="Search users" placeholder="Search users..." />
 
         <DataTableHeader>
-          <DataTableColumn sortable sorted="ascending" width="18%">Name</DataTableColumn>
-          <DataTableColumn sortable width="22%">Email</DataTableColumn>
-          <DataTableColumn sortable width="8.5%">Role</DataTableColumn>
-          <DataTableColumn sortable numeric sortKey="orders" width="8.5%">Orders</DataTableColumn>
-          <DataTableColumn sortable sortKey="last-login" width="12%">Last login</DataTableColumn>
-          <DataTableColumn sortable width="11%">Status</DataTableColumn>
-          <DataTableColumn class="data-table__column--actions" width="20%">Actions</DataTableColumn>
+          <DataTableColumn sortable sorted="ascending" width="18%">
+            Name
+          </DataTableColumn>
+          <DataTableColumn sortable width="22%">
+            Email
+          </DataTableColumn>
+          <DataTableColumn sortable width="8.5%">
+            Role
+          </DataTableColumn>
+          <DataTableColumn sortable numeric sortKey="orders" width="8.5%">
+            Orders
+          </DataTableColumn>
+          <DataTableColumn sortable sortKey="last-login" width="12%">
+            Last login
+          </DataTableColumn>
+          <DataTableColumn sortable width="11%">
+            Status
+          </DataTableColumn>
+          <DataTableColumn class="data-table__column--actions" width="20%">
+            Actions
+          </DataTableColumn>
         </DataTableHeader>
 
         <DataTableBody>
-          {
-            pageUsers.map((user) => (
-              <DataTableRow>
-                <DataTableCell as="th" scope="row" sortValue={user.name}>
-                  {user.name}
-                </DataTableCell>
-                <DataTableCell>{user.email}</DataTableCell>
-                <DataTableCell>{user.role}</DataTableCell>
-                <DataTableCell numeric sortKey="orders" sortValue={user.orders}>
-                  {user.orders}
-                </DataTableCell>
-                <DataTableCell sortKey="last-login" sortValue={user.lastLogin}>
-                  {user.lastLoginLabel}
-                </DataTableCell>
-                <DataTableCell>
-                  <Badge type={user.statusType} size="sm" isPill={true}>
-                    <Icon aria-hidden="true" name={user.statusIcon} size="0.8rem" />
-                    {user.status}
-                  </Badge>
-                </DataTableCell>
-                <DataTableActions>
-                  <Button
-                    size="sm"
-                    variant="outlined"
-                    type="default"
-                    ariaLabel={`View details for ${user.name}`}
-                    data-user-edit
-                    data-user-id={user.id}
-                    data-user-name={user.name}
-                    data-user-email={user.email}
-                    data-user-role={user.role}
-                    data-user-orders={user.orders}
-                    data-user-last-login={user.lastLoginLabel}
-                    data-user-status={user.status}
-                    style={{ padding: '4px 12px' }}
-                  >
-                    View details
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="outlined"
-                    type="error"
-                    ariaLabel={`Delete ${user.name}`}
-                    data-user-delete
-                    data-user-name={user.name}
-                    style={{ padding: '4px 12px' }}
-                  >
-                    Delete
-                  </Button>
-                </DataTableActions>
-              </DataTableRow>
-            ))
-          }
+          {pageUsers.map((user) => (
+            <DataTableRow>
+              <DataTableCell as="th" scope="row" sortValue={user.name}>
+                {user.name}
+              </DataTableCell>
+              <DataTableCell>{user.email}</DataTableCell>
+              <DataTableCell>{user.role}</DataTableCell>
+              <DataTableCell numeric sortKey="orders" sortValue={user.orders}>
+                {user.orders}
+              </DataTableCell>
+              <DataTableCell sortKey="last-login" sortValue={user.lastLogin}>
+                {user.lastLoginLabel}
+              </DataTableCell>
+              <DataTableCell>
+                <Badge type={user.statusType} size="sm" isPill={true}>
+                  <Icon aria-hidden="true" name={user.statusIcon} size="0.8rem" />
+                  {user.status}
+                </Badge>
+              </DataTableCell>
+              <DataTableActions>
+                <Button
+                  size="sm"
+                  variant="outlined"
+                  type="default"
+                  ariaLabel={`View details for ${user.name}`}
+                  data-user-edit
+                  data-user-id={user.id}
+                  data-user-name={user.name}
+                  data-user-email={user.email}
+                  data-user-role={user.role}
+                  data-user-orders={user.orders}
+                  data-user-last-login={user.lastLoginLabel}
+                  data-user-status={user.status}
+                  style={{ padding: '4px 12px' }}
+                >
+                  View details
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outlined"
+                  type="error"
+                  ariaLabel={`Delete ${user.name}`}
+                  data-user-delete
+                  data-user-name={user.name}
+                  style={{ padding: '4px 12px' }}
+                >
+                  Delete
+                </Button>
+              </DataTableActions>
+            </DataTableRow>
+          ))}
         </DataTableBody>
 
         <DataTableInfo slot="info" start={totalEntries ? 1 : 0} end={totalEntries} total={totalEntries} />
@@ -586,8 +600,12 @@ const pageUsers = users
         Are you sure you want to delete <strong data-user-delete-name>this entry</strong>?
       </p>
       <form class="delete-user-actions" method="dialog">
-        <Button htmlType="submit" variant="outlined" type="default" value="cancel">Cancel</Button>
-        <Button htmlType="submit" type="error" value="delete">Delete</Button>
+        <Button htmlType="submit" variant="outlined" type="default" value="cancel">
+          Cancel
+        </Button>
+        <Button htmlType="submit" type="error" value="delete">
+          Delete
+        </Button>
       </form>
     </Modal>
   </div>

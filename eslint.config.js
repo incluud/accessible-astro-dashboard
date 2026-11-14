@@ -1,7 +1,7 @@
 import globals from 'globals'
 import js from '@eslint/js'
 import astro from 'eslint-plugin-astro'
-import jsxA11y from 'eslint-plugin-jsx-a11y'
+import jsxA11y from 'eslint-plugin-jsx-a11y-x'
 import tseslint from '@typescript-eslint/eslint-plugin'
 import tsParser from '@typescript-eslint/parser'
 
@@ -12,6 +12,7 @@ export default [
       'dist/**',
       'node_modules/**',
       '.astro/**',
+      '.netlify/**',
       '**/*.d.ts', // Ignore generated TypeScript declaration files
     ],
   },
@@ -32,8 +33,8 @@ export default [
   js.configs.recommended,
 
   // Astro recommended and strict accessibility rules
-  ...astro.configs['flat/recommended'],
-  ...astro.configs['flat/jsx-a11y-strict'],
+  ...astro.configs.recommended,
+  ...astro.configs['jsx-a11y-strict'],
 
   // JavaScript files
   {
@@ -71,7 +72,7 @@ export default [
   {
     files: ['**/*.jsx'],
     plugins: {
-      'jsx-a11y': jsxA11y,
+      'jsx-a11y-x': jsxA11y,
     },
     languageOptions: {
       parserOptions: {
@@ -90,7 +91,7 @@ export default [
     files: ['**/*.tsx'],
     plugins: {
       '@typescript-eslint': tseslint,
-      'jsx-a11y': jsxA11y,
+      'jsx-a11y-x': jsxA11y,
     },
     languageOptions: {
       parser: tsParser,

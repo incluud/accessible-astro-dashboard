@@ -5,7 +5,9 @@ import { Button, Drawer, Heading, ToastProvider, Tooltip } from 'accessible-astr
 
 <DefaultLayout title="Dashboard">
   <div class="px-4 py-8">
-    <Heading level="h1" size="h4">Dashboard</Heading>
+    <Heading level="h1" size="h4">
+      Dashboard
+    </Heading>
     <p>
       Welcome to the dashboard. This is where you can manage your account and settings.
       <Tooltip id="dashboard-tooltip" position="right">
@@ -25,27 +27,50 @@ import { Button, Drawer, Heading, ToastProvider, Tooltip } from 'accessible-astr
 
     <div class="mt-6 flex flex-wrap gap-3">
       <Button id="dashboard-drawer-trigger">Open drawer example</Button>
-      <Button id="dashboard-toast-success-trigger" type="secondary" variant="outlined"> Show success toast </Button>
-      <Button id="dashboard-toast-info-trigger" type="info" variant="outlined">Show info toast</Button>
-      <Button id="dashboard-toast-warning-trigger" type="warning" variant="outlined"> Show warning toast </Button>
-      <Button id="dashboard-toast-error-trigger" type="error" variant="outlined"> Show error toast </Button>
-      <Button id="dashboard-toast-persistent-trigger" variant="outlined"> Show persistent toast </Button>
-      <Button id="dashboard-toast-dismiss-all-trigger" variant="outlined"> Dismiss all toasts </Button>
+      <Button id="dashboard-toast-success-trigger" type="secondary" variant="outlined">
+        {' '}
+        Show success toast{' '}
+      </Button>
+      <Button id="dashboard-toast-info-trigger" type="info" variant="outlined">
+        Show info toast
+      </Button>
+      <Button id="dashboard-toast-warning-trigger" type="warning" variant="outlined">
+        {' '}
+        Show warning toast{' '}
+      </Button>
+      <Button id="dashboard-toast-error-trigger" type="error" variant="outlined">
+        {' '}
+        Show error toast{' '}
+      </Button>
+      <Button id="dashboard-toast-persistent-trigger" variant="outlined">
+        {' '}
+        Show persistent toast{' '}
+      </Button>
+      <Button id="dashboard-toast-dismiss-all-trigger" variant="outlined">
+        {' '}
+        Dismiss all toasts{' '}
+      </Button>
       <ToastProvider position="bottom-right" duration={5000} maxToasts={5} />
     </div>
 
     <Drawer title="Quick actions example" triggerId="dashboard-drawer-trigger" />
     <div class="my-8 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
       <div class="rounded-lg border border-neutral-200 p-4">
-        <Heading level="h2" size="h5">Recent Activity</Heading>
+        <Heading level="h2" size="h5">
+          Recent Activity
+        </Heading>
         <p>You have 10 new messages.</p>
       </div>
       <div class="rounded-lg border border-neutral-200 p-4">
-        <Heading level="h2" size="h5">Users</Heading>
+        <Heading level="h2" size="h5">
+          Users
+        </Heading>
         <p>You have 100 users.</p>
       </div>
       <div class="rounded-lg border border-neutral-200 p-4">
-        <Heading level="h2" size="h5">Settings</Heading>
+        <Heading level="h2" size="h5">
+          Settings
+        </Heading>
         <p>You have 10 settings.</p>
       </div>
     </div>

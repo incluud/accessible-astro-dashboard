@@ -106,28 +106,24 @@ const allMenuItems = [...menuUpperItems, ...menuLowerItems]
         <span>Expand</span>
       </button>
     </li>
-    {
-      menuUpperItems.map((item) => (
-        <li class:list={activeMenuItem === item ? 'is-active' : ''}>
-          <Link href={item.href}>
-            <Icon aria-hidden="true" name={item.icon} size="1.5rem" />
-            <span>{item.label}</span>
-          </Link>
-        </li>
-      ))
-    }
+    {menuUpperItems.map((item) => (
+      <li class:list={activeMenuItem === item ? 'is-active' : ''}>
+        <Link href={item.href}>
+          <Icon aria-hidden="true" name={item.icon} size="1.5rem" />
+          <span>{item.label}</span>
+        </Link>
+      </li>
+    ))}
   </ul>
   <ul class="menu flex flex-col gap-2 rounded-lg">
-    {
-      menuLowerItems.map((item) => (
-        <li>
-          <Link href={item.href}>
-            <Icon aria-hidden="true" name={item.icon} size="1.5rem" />
-            <span>{item.label}</span>
-          </Link>
-        </li>
-      ))
-    }
+    {menuLowerItems.map((item) => (
+      <li>
+        <Link href={item.href}>
+          <Icon aria-hidden="true" name={item.icon} size="1.5rem" />
+          <span>{item.label}</span>
+        </Link>
+      </li>
+    ))}
     <li class="user">
       <Avatar title={user.name} subtitle={user.role} size="46px" />
     </li>
@@ -151,7 +147,11 @@ const allMenuItems = [...menuUpperItems, ...menuLowerItems]
 
     mobileMenu.addEventListener('click', () => {
       const isExpanded = mobileMenu.getAttribute('aria-expanded') === 'true'
-      !isExpanded ? openMobileMenu() : closeMobileMenu()
+      if (isExpanded) {
+        closeMobileMenu()
+      } else {
+        openMobileMenu()
+      }
     })
 
     const mediaQuery = window.matchMedia('(min-width: 768px)')
