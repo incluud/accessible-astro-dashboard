@@ -130,6 +130,11 @@ npm link accessible-astro-components
 - Use logical properties (e.g., `inline-start` instead of `left`)
 - Custom properties for theming
 
+### Image Assets
+
+- Import page images from `src/assets/images/` and render them with Astro's `<Image>` or `<Picture>` components.
+- Files in `public/` are copied as-is. Optimize static public images before committing them; the build does not run a separate image compression integration.
+
 ## Accessibility Requirements
 
 This project follows **WCAG 2.2 AA** standards. When contributing:

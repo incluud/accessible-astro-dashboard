@@ -48,7 +48,6 @@
     "@typescript-eslint/eslint-plugin": "^8.72.2",
     "@typescript-eslint/parser": "^8.72.2",
     "astro": "^7.4.12",
-    "astro-compress": "^2.4.3",
     "astro-eslint-parser": "^3.2.0",
     "astro-icon": "^1.2.0",
     "eslint": "^10.15.0",

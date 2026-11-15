@@ -1,6 +1,5 @@
 import { defineConfig } from 'astro/config'
 import { fileURLToPath } from 'url'
-import compress from 'astro-compress'
 import icon from 'astro-icon'
 import mdx from '@astrojs/mdx'
 import netlify from '@astrojs/netlify'
@@ -40,6 +39,6 @@ export default defineConfig({
   adapter: netlify(),
   compressHTML: true,
   site: 'https://accessible-astro-dashboard.incluud.dev',
-  integrations: [compress(), icon({ iconDir: 'src/assets/img' }), mdx()],
+  integrations: [icon({ iconDir: 'src/assets/img' }), mdx()],
   vite: enhanceConfigForWorkspace(viteConfig),
 })

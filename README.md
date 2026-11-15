@@ -75,6 +75,8 @@ Clone this theme locally and run any of the following commands in your terminal:
 
 The Netlify SSR adapter does not support `astro preview` (`npm run preview`). Use the Netlify CLI command above for a local production preview.
 
+Use Astro's `<Image>` or `<Picture>` components with imported images from `src/assets/images/` for page content. Files in `public/` are copied as-is; optimize static public images before committing them. The supplied public PNGs are already optimized.
+
 ## Accessible Astro projects
 
 - [Accessible Astro Starter](https://github.com/incluud/accessible-astro-starter): Fully accessible starter for kickstarting Astro projects, with Tailwind.
