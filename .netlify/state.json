@@ -1,21 +1,21 @@
 {
 	"geolocation": {
 		"data": {
-			"city": "De Lier",
+			"city": "Zevenaar",
 			"country": {
 				"code": "NL",
 				"name": "The Netherlands"
 			},
 			"subdivision": {
-				"code": "ZH",
-				"name": "South Holland"
+				"code": "GE",
+				"name": "Gelderland"
 			},
 			"timezone": "Europe/Amsterdam",
-			"latitude": 51.9749,
-			"longitude": 4.2472,
-			"postalCode": "2678"
+			"latitude": 51.9372,
+			"longitude": 6.0615,
+			"postalCode": "6903"
 		},
-		"timestamp": 1794661248618
+		"timestamp": 1795886720407
 	},
-	"dbConnectionString": "postgres://postgres@localhost:62882/postgres"
+	"dbConnectionString": "postgres://postgres@localhost:58272/postgres"
 }

@@ -1,118 +1,367 @@
 ---
 import DefaultLayout from '@layouts/DefaultLayout.astro'
-import { Button, Drawer, Heading, ToastProvider, Tooltip } from 'accessible-astro-components'
+import { Badge, Button, Drawer, Heading, ToastProvider, Tooltip } from 'accessible-astro-components'
+
+const projects = [
+  {
+    id: 'community-website',
+    name: 'Community website',
+    description: 'A welcoming home for local events, resources, and community stories.',
+    status: 'In review',
+    owner: 'Kathryn Murphy',
+    milestone: 'Review the homepage with the community team',
+    nextStep: 'Gather feedback on the homepage before preparing the remaining page templates.',
+  },
+  {
+    id: 'design-system',
+    name: 'Design system',
+    description: 'Shared components and guidance for a more consistent, accessible experience.',
+    status: 'In progress',
+    owner: 'Courtney Henry',
+    milestone: 'Publish the form component guidelines',
+    nextStep: 'Document labels, validation, and keyboard interactions for the form components.',
+  },
+  {
+    id: 'customer-portal',
+    name: 'Customer portal',
+    description: 'One place for customers to follow requests and find the help they need.',
+    status: 'In progress',
+    owner: 'Floyd Miles',
+    milestone: 'Test the request submission flow',
+    nextStep: 'Walk through the prototype with the support team and capture usability feedback.',
+  },
+]
+
+const tasks = [
+  { id: 'homepage-feedback', title: 'Share homepage feedback', project: 'Community website' },
+  { id: 'form-guidelines', title: 'Review form guidelines', project: 'Design system' },
+  { id: 'prototype-session', title: 'Prepare the prototype session', project: 'Customer portal' },
+]
+
+const activity = [
+  { person: 'Kathryn Murphy', action: 'shared the homepage for review.', project: 'Community website' },
+  { person: 'Courtney Henry', action: 'added examples to the form guidelines.', project: 'Design system' },
+  { person: 'Floyd Miles', action: 'scheduled a prototype session with support.', project: 'Customer portal' },
+]
 ---
 
-<DefaultLayout title="Dashboard">
-  <div class="px-4 py-8">
-    <Heading level="h1" size="h4">
-      Dashboard
-    </Heading>
-    <p>
-      Welcome to the dashboard. This is where you can manage your account and settings.
-      <Tooltip id="dashboard-tooltip" position="right">
-        Please enter your personal API key
-        <span slot="tooltip">
-          Find it here
-          <a href="/settings">Settings</a>
-          sdf
-        </span>
-      </Tooltip>
-    </p>
+<DefaultLayout title="Northstar Studio | Dashboard">
+  <div class="workspace-page px-4 py-8" data-workspace>
+    <header class="workspace-header">
+      <Heading level="h1" size="h4">
+        Northstar Studio
+      </Heading>
+      <p>Your team's projects, priorities, and latest updates in one place.</p>
+      <p class="demo-note">Demo workspace. Task changes reset when you refresh or leave this page.</p>
+    </header>
 
-    <Tooltip id="dashboard-tooltip-2">
-      Please enter your personal API key
-      <span slot="tooltip">Find it here</span>
-    </Tooltip>
+    <dl class="workspace-summary" aria-label="Workspace summary">
+      <div>
+        <dt>Active projects</dt>
+        <dd>{projects.length}</dd>
+      </div>
+      <div>
+        <dt>Open tasks</dt>
+        <dd data-open-tasks>{tasks.length}</dd>
+      </div>
+    </dl>
 
-    <div class="mt-6 flex flex-wrap gap-3">
-      <Button id="dashboard-drawer-trigger">Open drawer example</Button>
-      <Button id="dashboard-toast-success-trigger" type="secondary" variant="outlined">
-        {' '}
-        Show success toast{' '}
-      </Button>
-      <Button id="dashboard-toast-info-trigger" type="info" variant="outlined">
-        Show info toast
-      </Button>
-      <Button id="dashboard-toast-warning-trigger" type="warning" variant="outlined">
-        {' '}
-        Show warning toast{' '}
-      </Button>
-      <Button id="dashboard-toast-error-trigger" type="error" variant="outlined">
-        {' '}
-        Show error toast{' '}
-      </Button>
-      <Button id="dashboard-toast-persistent-trigger" variant="outlined">
-        {' '}
-        Show persistent toast{' '}
-      </Button>
-      <Button id="dashboard-toast-dismiss-all-trigger" variant="outlined">
-        {' '}
-        Dismiss all toasts{' '}
-      </Button>
-      <ToastProvider position="bottom-right" duration={5000} maxToasts={5} />
+    <div class="workspace-grid">
+      <section class="workspace-panel" aria-labelledby="projects-heading">
+        <Heading level="h2" size="h5" id="projects-heading">
+          Active projects
+        </Heading>
+        <ul class="project-list">
+          {projects.map((project) => (
+            <li>
+              <div class="project-heading">
+                <h3>{project.name}</h3>
+                <Badge size="sm" type={project.status === 'In review' ? 'warning' : 'info'}>
+                  {project.status}
+                </Badge>
+              </div>
+              <p>{project.description}</p>
+              <div class="project-footer">
+                <span>Led by {project.owner}</span>
+                <Button
+                  id={`project-${project.id}`}
+                  size="sm"
+                  variant="outlined"
+                  ariaLabel={`View details for ${project.name}`}
+                >
+                  View details
+                </Button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="workspace-panel" aria-labelledby="tasks-heading">
+        <Heading level="h2" size="h5" id="tasks-heading">
+          Your priorities
+        </Heading>
+        <p class="task-summary">
+          <span data-completed-tasks>0</span> of {tasks.length} tasks complete
+        </p>
+        <form data-workspace-tasks autocomplete="off">
+          <ul class="task-list">
+            {tasks.map((task) => (
+              <li>
+                <label for={task.id}>
+                  <input id={task.id} type="checkbox" name="completed-task" value={task.title} />
+                  <span class="task-title">{task.title}</span>
+                  <span class="task-project">{task.project}</span>
+                </label>
+              </li>
+            ))}
+          </ul>
+          <Button htmlType="reset" size="sm" variant="outlined">
+            Reset tasks
+          </Button>
+        </form>
+        <div class="task-help">
+          <Tooltip id="workspace-task-help" position="bottom">
+            How tasks work
+            <span slot="tooltip">
+              Check a task to mark it complete. Uncheck it to reopen it, or reset the list to start again.
+            </span>
+          </Tooltip>
+        </div>
+      </section>
     </div>
 
-    <Drawer title="Quick actions example" triggerId="dashboard-drawer-trigger" />
-    <div class="my-8 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-      <div class="rounded-lg border border-neutral-200 p-4">
-        <Heading level="h2" size="h5">
-          Recent Activity
-        </Heading>
-        <p>You have 10 new messages.</p>
-      </div>
-      <div class="rounded-lg border border-neutral-200 p-4">
-        <Heading level="h2" size="h5">
-          Users
-        </Heading>
-        <p>You have 100 users.</p>
-      </div>
-      <div class="rounded-lg border border-neutral-200 p-4">
-        <Heading level="h2" size="h5">
-          Settings
-        </Heading>
-        <p>You have 10 settings.</p>
-      </div>
-    </div>
+    <section class="workspace-panel activity-panel" aria-labelledby="activity-heading">
+      <Heading level="h2" size="h5" id="activity-heading">
+        Recent activity
+      </Heading>
+      <ul class="activity-list">
+        {activity.map((item) => (
+          <li>
+            <p>
+              <strong>{item.person}</strong> {item.action}
+            </p>
+            <p class="activity-project">{item.project}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    {projects.map((project) => (
+      <Drawer title={project.name} triggerId={`project-${project.id}`}>
+        <div class="project-details">
+          <Badge size="sm" type={project.status === 'In review' ? 'warning' : 'info'}>
+            {project.status}
+          </Badge>
+          <p>{project.description}</p>
+          <dl>
+            <div>
+              <dt>Project lead</dt>
+              <dd>{project.owner}</dd>
+            </div>
+            <div>
+              <dt>Next milestone</dt>
+              <dd>{project.milestone}</dd>
+            </div>
+          </dl>
+          <h3>Next steps</h3>
+          <p>{project.nextStep}</p>
+        </div>
+      </Drawer>
+    ))}
+    <ToastProvider position="bottom-right" duration={5000} maxToasts={3} />
   </div>
 </DefaultLayout>
 
 <script>
-  const successTrigger = document.querySelector<HTMLButtonElement>('#dashboard-toast-success-trigger')
-  const infoTrigger = document.querySelector<HTMLButtonElement>('#dashboard-toast-info-trigger')
-  const warningTrigger = document.querySelector<HTMLButtonElement>('#dashboard-toast-warning-trigger')
-  const errorTrigger = document.querySelector<HTMLButtonElement>('#dashboard-toast-error-trigger')
-  const persistentTrigger = document.querySelector<HTMLButtonElement>('#dashboard-toast-persistent-trigger')
-  const dismissAllTrigger = document.querySelector<HTMLButtonElement>('#dashboard-toast-dismiss-all-trigger')
+  function setupWorkspace() {
+    const workspace = document.querySelector<HTMLElement>('[data-workspace]')
+    const form = workspace?.querySelector<HTMLFormElement>('[data-workspace-tasks]')
+    if (!workspace || !form || form.dataset.initialized) return
+    form.dataset.initialized = 'true'
 
-  successTrigger?.addEventListener('click', () => {
-    window.toast?.success('Saved successfully.')
-  })
+    const tasks = Array.from(form.querySelectorAll<HTMLInputElement>('input[type="checkbox"]'))
+    const openCount = workspace.querySelector<HTMLElement>('[data-open-tasks]')
+    const completedCount = workspace.querySelector<HTMLElement>('[data-completed-tasks]')
 
-  infoTrigger?.addEventListener('click', () => {
-    window.toast?.info('Heads up: your session will refresh in 2 minutes.')
-  })
+    function updateCounts() {
+      const completed = tasks.filter((task) => task.checked).length
+      if (openCount) openCount.textContent = String(tasks.length - completed)
+      if (completedCount) completedCount.textContent = String(completed)
+    }
 
-  warningTrigger?.addEventListener('click', () => {
-    window.toast?.warning(
-      'Storage is almost full. Consider deleting old files. Alternatively, you can upgrade your plan.',
-    )
-  })
-
-  errorTrigger?.addEventListener('click', () => {
-    window.toast?.error('Could not save your changes. Please try again.')
-  })
-
-  persistentTrigger?.addEventListener('click', () => {
-    window.toast?.show({
-      message: 'Background sync is running.',
-      type: 'default',
-      dismissible: true,
-      duration: 0,
+    form.addEventListener('change', (event) => {
+      const task = event.target
+      if (!(task instanceof HTMLInputElement) || task.type !== 'checkbox') return
+      updateCounts()
+      if (task.checked) window.toast?.success(`${task.value} completed.`)
+      else window.toast?.info(`${task.value} reopened.`)
     })
-  })
 
-  dismissAllTrigger?.addEventListener('click', () => {
-    window.toast?.dismissAll()
-  })
+    form.addEventListener('reset', () => {
+      // Native reset restores checkbox values after the reset event has fired.
+      window.setTimeout(updateCounts, 0)
+      window.toast?.info('Tasks reset to the demo list.')
+    })
+
+    updateCounts()
+  }
+
+  setupWorkspace()
+  document.addEventListener('astro:page-load', setupWorkspace)
 </script>
+
+<style lang="scss">
+  .workspace-page {
+    inline-size: 100%;
+    max-inline-size: 80rem;
+  }
+
+  :global(main:has(> .workspace-page)) {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+  }
+
+  .workspace-header p {
+    margin-block-start: var(--space-xs);
+  }
+
+  .demo-note,
+  .task-summary,
+  .project-footer,
+  .task-project,
+  .activity-project {
+    font-size: var(--font-size--1);
+  }
+
+  .workspace-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-l) var(--space-xl);
+    margin-block: var(--space-l);
+    border-block: 1px solid var(--border-color-subtle);
+    padding-block: var(--space-m);
+
+    dd {
+      margin-block-start: var(--space-2xs);
+      font-weight: 700;
+      font-size: var(--font-size-2);
+      line-height: 1;
+    }
+  }
+
+  .workspace-grid {
+    display: grid;
+    gap: var(--space-m);
+
+    @media (min-width: 70rem) {
+      grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    }
+  }
+
+  .workspace-panel {
+    border: 1px solid var(--border-color-subtle);
+    border-radius: var(--radius-l);
+    padding: var(--space-m);
+    min-inline-size: 0;
+  }
+
+  .project-list,
+  .task-list,
+  .activity-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    > li {
+      padding-block: var(--space-m);
+    }
+
+    > li + li {
+      border-block-start: 1px solid var(--border-color-subtle);
+    }
+
+    > li:last-child {
+      padding-block-end: 0;
+    }
+  }
+
+  .project-heading,
+  .project-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-xs);
+  }
+
+  .project-heading h3,
+  .project-details h3 {
+    font-weight: 700;
+    font-size: var(--font-size-0);
+    line-height: 1.4;
+  }
+
+  .project-list p,
+  .project-footer {
+    margin-block-start: var(--space-s);
+  }
+
+  .task-summary {
+    margin-block-start: var(--space-xs);
+  }
+
+  .task-list {
+    margin-block-end: var(--space-m);
+
+    label {
+      display: grid;
+      grid-template-columns: 1.25rem minmax(0, 1fr);
+      align-items: start;
+      gap: var(--space-xs);
+      cursor: pointer;
+      min-block-size: var(--target-size-max);
+    }
+
+    input {
+      grid-row: span 2;
+      margin-block-start: 0.2em;
+      inline-size: 1.25rem;
+      block-size: 1.25rem;
+      accent-color: var(--link-color);
+    }
+
+    label:has(input:checked) .task-title {
+      text-decoration: line-through;
+    }
+  }
+
+  .task-project {
+    display: block;
+    grid-column: 2;
+  }
+
+  .task-help,
+  .activity-panel {
+    margin-block-start: var(--space-m);
+  }
+
+  .project-details {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-m);
+
+    dl {
+      display: grid;
+      gap: var(--space-m);
+    }
+
+    dt {
+      font-weight: 700;
+    }
+
+    dd {
+      margin-block-start: var(--space-2xs);
+    }
+  }
+</style>
