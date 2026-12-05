@@ -50,7 +50,7 @@ This project includes a simple demo authentication system via middleware:
 
 ## Dev Environment Setup
 
-Use Node.js 24.22.3 or newer. Run `nvm install` and `nvm use` to install and select the version pinned in `.nvmrc`.
+Use Node.js 24.22.3 or newer and npm 11.17.0 or newer. Run `nvm install` and `nvm use` to install and select the version pinned in `.nvmrc`.
 
 1. **Install dependencies**:
 
@@ -83,6 +83,12 @@ Use Node.js 24.22.3 or newer. Run `nvm install` and `nvm use` to install and sel
    ```
 
    The Netlify SSR adapter does not support `astro preview` (`npm run preview`).
+
+### npm Installation Policy
+
+- Commit `package-lock.json` and use `npm ci` for reproducible clean installs.
+- `.npmrc` enables `strict-allow-scripts=true`.
+- `package.json` lists version-pinned install-script approvals in `allowScripts`. When updating dependencies, review any new or changed install scripts and update these entries to match the lockfile before running a clean install.
 
 ### Workspace Development (Symlinked Components)
 

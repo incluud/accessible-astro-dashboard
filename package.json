@@ -6,7 +6,8 @@
   "license": "MIT",
   "type": "module",
   "engines": {
-    "node": ">=24.22.3"
+    "node": ">=24.22.3",
+    "npm": ">=11.17.0"
   },
   "homepage": "https://accessible-astro-dashboard.incluud.dev/",
   "scripts": {
@@ -66,5 +67,10 @@
     "@tailwindcss/vite": "^4.3.5",
     "accessible-astro-components": "^5.9.0",
     "accessible-astro-launcher": "^2.0.1"
+  },
+  "allowScripts": {
+    "esbuild@0.28.1": true,
+    "fsevents@2.3.3": true,
+    "@parcel/watcher@2.5.1": true
   }
 }

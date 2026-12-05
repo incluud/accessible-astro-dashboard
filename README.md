@@ -40,7 +40,7 @@ A ready-to-use, accessibility-focused Astro dashboard theme. Built with modern w
 
 ## Getting started
 
-Use Node.js 24.22.3 or newer. If you use nvm, run `nvm install` and `nvm use` to select the version pinned in `.nvmrc`.
+Use Node.js 24.22.3 or newer and npm 11.17.0 or newer. If you use nvm, run `nvm install` and `nvm use` to select the version pinned in `.nvmrc`.
 
 Clone this theme locally and run any of the following commands in your terminal:
 
