@@ -109,6 +109,21 @@ cd ../accessible-astro-dashboard
 npm link accessible-astro-components
 ```
 
+### QA Workspace (`packages/qa`)
+
+The private npm workspace supplies Astro Check, TypeScript, Playwright, and axe. Install from the repository root with `npm ci`; do not install the QA workspace separately.
+
+- `npm run check`: Astro and TypeScript diagnostics
+- `npm run test:deps`: Checks root direct dependency references, excluding generated output and workspace tooling
+- `npm run test:a11y`: Starts a local Astro SSR development server, scans pages in light and dark mode, and verifies demo authentication; closes the server and browser after the run
+- Install Chromium first with `npx playwright install chromium` (CI on Linux can use `--with-deps chromium`)
+
+The dependency check keeps documented allowances for implicitly loaded tools. Remove unused direct dependencies rather than adding an allowance just to silence a failure.
+
+The accessibility scan discovers `.astro` page routes. `/login` and `/404` are public; other page routes must redirect anonymous users. Update the scan when adding public pages or dynamic routes. It verifies invalid credentials, real UI login, authenticated pages, cookie flags, and logout. No axe rules or page elements are excluded.
+
+The scan exercises development SSR, not the built Netlify functions. Keep `npm run build` as a separate production build check. Automated axe results do not establish WCAG conformance or replace manual keyboard and screen-reader testing.
+
 ## Code Style Guidelines
 
 ### TypeScript
@@ -340,8 +355,12 @@ type(scope): subject
 
 - **Title format**: `[dashboard] Brief description`
 - **Check before submitting**:
+  - Run `npm run format:check` - no formatting differences
+  - Run `npm run check` - no Astro or TypeScript errors
+  - Run `npm run test:deps` - no unused direct dependencies
   - Run `npm run build` - no errors
-  - Check `npx eslint .` - no accessibility violations
+  - Run `npm run lint` - no lint violations
+  - Run `npm run test:a11y` - no detected axe violations or authentication failures
   - Test authentication flow works
   - Test keyboard navigation
   - Verify no console errors

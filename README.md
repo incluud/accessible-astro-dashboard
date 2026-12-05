@@ -51,12 +51,29 @@ Clone this theme locally and run any of the following commands in your terminal:
 | `npm run build`         | Build your production site to `./dist/`     |
 | `npx netlify-cli serve` | Build and preview Netlify output locally    |
 | `npm run lint`          | Check source code and accessibility rules   |
+| `npm run check`         | Check Astro and TypeScript diagnostics      |
+| `npm run test:deps`     | Check for unused direct dependencies        |
+| `npm run test:a11y`     | Scan SSR pages and verify demo auth         |
 | `npm run format`        | Format the project                          |
 | `npm run format:check`  | Check formatting without changing files     |
 
 The Netlify SSR adapter does not support `astro preview` (`npm run preview`). Use the Netlify CLI command above for a local production preview.
 
 Use Astro's `<Image>` or `<Picture>` components with imported images from `src/assets/images/` for page content. Files in `public/` are copied as-is; optimize static public images before committing them. The supplied public PNGs are already optimized.
+
+## Quality checks
+
+Contributor tooling lives in the private `packages/qa` npm workspace. Install dependencies from the repository root with `npm ci`.
+
+Before running `npm run test:a11y` for the first time, install its browser:
+
+```bash
+npx playwright install chromium
+```
+
+The scan starts and stops its own local Astro development server to exercise SSR and the real demo login flow. It checks all current Astro page routes and the invalid-login state with axe in light and dark mode, and verifies protected-route redirects and logout. It fails on detected WCAG A/AA violations or authentication failures; automated scans do not replace keyboard and screen-reader testing.
+
+This checks development SSR behavior. Run `npm run build` separately to verify the Netlify production build; the scan does not run Netlify functions.
 
 ## Demo authentication
 

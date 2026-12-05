@@ -17,7 +17,10 @@
     "preview": "astro preview",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "check": "astro check",
+    "test:deps": "node packages/qa/scripts/check-unused-deps.mjs .",
+    "test:a11y": "node packages/qa/scripts/a11y-scan.mjs"
   },
   "keywords": [
     "astro",
@@ -60,7 +63,6 @@
     "prettier-plugin-css-order": "^2.2.0",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "sass": "^1.108.2",
-    "svgo": "^4.1.0",
     "tailwindcss": "^4.3.5"
   },
   "dependencies": {
@@ -72,5 +74,8 @@
     "esbuild@0.28.1": true,
     "fsevents@2.3.3": true,
     "@parcel/watcher@2.5.1": true
-  }
+  },
+  "workspaces": [
+    "packages/*"
+  ]
 }

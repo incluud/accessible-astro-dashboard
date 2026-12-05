@@ -1,0 +1,12 @@
+{
+  "name": "@accessible-astro-dashboard/qa",
+  "private": true,
+  "description": "Private Dashboard QA tooling for type checking, dependency checks, and authenticated SSR accessibility scans.",
+  "type": "module",
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@axe-core/playwright": "^4.14.0",
+    "playwright": "^1.65.1",
+    "typescript": "^6.0.3"
+  }
+}
