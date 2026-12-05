@@ -1,12 +1,12 @@
-# Accessible Astro Starter
+# Accessible Astro Dashboard
+
+<img width="1200" height="627" alt="Accessible Astro Dashboard preview" src="https://github.com/user-attachments/assets/fa1a8b50-3aab-4bd3-8f50-1d43586fbd84" />
 
 [![Built with Astro](https://astro.badg.es/v2/built-with-astro/small.svg)](https://astro.build)
 
-<img width="1200" height="627" alt="social-preview" src="https://github.com/user-attachments/assets/fa1a8b50-3aab-4bd3-8f50-1d43586fbd84" />
+A ready-to-use, accessibility-focused Astro dashboard theme. Built with modern web standards and WCAG 2.2 AA guidelines in mind, it provides a foundation for inclusive dashboard interfaces. Features server-side rendering with Netlify, demo authentication with protected routes, Tailwind CSS 4, and reusable Accessible Astro components. Includes data tables, project briefs, messages, media, notifications, and settings, plus a command launcher with dark mode, high contrast, and reduced motion preferences.
 
-A ready-to-use, SEO and accessibility-focused Astro starter template. Built with modern web standards, WCAG 2.2 AA guidelines, and European Accessibility Act (EAA) compliance in mind, it provides a solid foundation for creating inclusive websites. Features Tailwind CSS 4 integration, comprehensive component library with enhanced form validation, color contrast checker, and typography with Atkinson Hyperlegible font for improved readability. Includes dynamic blog/portfolio pages with social sharing, contact forms, and full MDX support.
-
-[![LIVE DEMO](https://img.shields.io/badge/LIVE_DEMO-4ECCA3?style=for-the-badge&logo=astro&logoColor=black)](https://accessible-astro-starter.incluud.dev/) &nbsp;
+[![LIVE DEMO](https://img.shields.io/badge/LIVE_DEMO-4ECCA3?style=for-the-badge&logo=astro&logoColor=black)](https://accessible-astro-dashboard.incluud.dev/) &nbsp;
 [![DOCUMENTATION](https://img.shields.io/badge/DOCUMENTATION-A682FF?style=for-the-badge&logo=astro&logoColor=black)](https://accessible-astro.incluud.dev/) &nbsp;
 [![Sponsor on Open Collective](https://img.shields.io/badge/Open%20Collective-7FADF2?style=for-the-badge&logo=opencollective&logoColor=white)](https://opencollective.com/incluud) &nbsp;
 
@@ -16,46 +16,27 @@ A ready-to-use, SEO and accessibility-focused Astro starter template. Built with
 
 ## (Accessibility) Features
 
-- Astro 7.4.12+
-- Tailwind CSS 4.1+ support
-- TypeScript integration with path aliases for easier imports and content collections support
-- Prettier integration with `prettier-plugin-astro` and `prettier-plugin-tailwindcss`
+- Astro 7 with server-side rendering and the Netlify adapter
+- Demo authentication middleware with login, logout, and protected dashboard routes
+- Tailwind CSS 4 with the Vite plugin
+- Strict TypeScript configuration and path aliases
+- Prettier integration with Astro, CSS ordering, and Tailwind plugins
 - ESLint integration with strict accessibility settings for `eslint-plugin-jsx-a11y-x`
-- Markdown and MDX support with comprehensive examples and components
-- Modern OKLCH color system with automatic palette generation from primary/secondary colors
-- Atkinson Hyperlegible font for improved readability and accessibility
-- Lucide icon set via `astro-icon` for consistent, friendly icons
-- Semantic HTML structure with `Button`, `Link` and `Heading` components
-- Excellent Lighthouse/PageSpeed scores
-- Accessible landmarks such as `header`, `main`, `footer`, `section` and `nav`
-- Outline focus indicator which works on dark and light backgrounds
-- Several `aria` attributes which provide a better experience for screen reader users
-- `[...page].astro` and `[post].astro` demonstrate the use of dynamic routes and provide a basic blog with breadcrumbs and pagination
-- `404.astro` provides a custom 404 error page which you can adjust to your needs
-- `Header.astro` component with optimized accessibility and design
-- `Footer.astro` component with informative content and links
-- `SkipLinks.astro` component to skip to either the main menu or the main content
-- `Navigation.astro` component with keyboard accessible (dropdown) navigation and highlighted menu item option
-- `ResponsiveToggle.astro` component with accessible responsive toggle functionality
-- `DarkMode.astro` component toggle with accessible button and a user system preferred color scheme setting
-- `SiteMeta.astro` SEO component for setting custom metadata on different pages
-- `.sr-only` utility class for screen reader only text content (hides text visually)
-- `prefers-reduced-motion` disables animations for users that have this preference turned on
-- Components including `ColorContrast.astro`, `BlockQuote.astro`, `BreakoutImage.astro`, `Logo.astro`, `SocialShares.astro`, `PageHeader.astro`, `FeaturedPosts.astro`, and `FeaturedProjects.astro`
-- Enhanced form components with comprehensive validation: `Form`, `Input`, `Textarea`, `Checkbox`, `Radio`, and `Fieldset` with WCAG 2.2 compliance
-- Automatic form validation with custom patterns, error handling, and screen reader support
-- Blog and portfolio pages with featured images, author details, social sharing, and breakout images
-- Contact page with comprehensive form validation showcase and accessibility demonstrations
-- Thank-you page for form submissions with interactive feedback
-- Accessibility Statement template page
-- Color Contrast Checker interactive page
-- Comprehensive sitemap page with organized navigation and automatic XML sitemap generation via `@astrojs/sitemap`
-- Enhanced accessible-components showcase page with expanded component demonstrations
-- Smooth micro-interactions and animations on hover, open and close states (respecting reduced motion preferences)
-- Comprehensive SCSS utility classes
-- CSS with logical properties and custom properties
-- Accessible button and hyperlink styling with clear focus states
-- Styled `<kbd>` element for keyboard shortcut documentation
+- MDX content collections for project briefs
+- Modern OKLCH color system with palettes derived from brand colors
+- Atkinson Hyperlegible typography
+- Lucide icon set via `astro-icon`
+- Semantic landmarks, skip link, and visible keyboard focus indicators
+- Responsive dashboard navigation
+- Command launcher with keyboard navigation (Cmd/Ctrl+K)
+- Dark mode, high contrast, and reduced motion preferences with system preference support
+- Searchable, sortable data tables and drawers for project briefs
+- Form components and toast notifications from `accessible-astro-components`
+- Page metadata through `SiteMeta.astro`
+- Astro view transitions with focus management after navigation
+- Reduced-motion support for animations
+- SCSS utilities, logical properties, and CSS custom properties
+- Custom 404 page
 
 ## Getting started
 
@@ -77,11 +58,25 @@ The Netlify SSR adapter does not support `astro preview` (`npm run preview`). Us
 
 Use Astro's `<Image>` or `<Picture>` components with imported images from `src/assets/images/` for page content. Files in `public/` are copied as-is; optimize static public images before committing them. The supplied public PNGs are already optimized.
 
-## Accessible Astro projects
+## Demo authentication
+
+Open `/login` after starting the development server and use:
+
+- **Email**: `admin@astro.demo`
+- **Password**: `Astronaut570`
+
+The middleware protects `/`, `/users`, `/projects`, `/messages`, `/media`, `/notifications`, and `/settings`. Navigate to `/logout` to clear the session.
+
+**For demonstration only:** the middleware uses hardcoded credentials and a simple authentication cookie. Replace it with a production authentication service before using the theme for real accounts.
+
+## Accessible Astro ecosystem
+
+The Accessible Astro ecosystem is a collection of projects that are designed to help you build accessible web applications. It includes:
 
 - [Accessible Astro Starter](https://github.com/incluud/accessible-astro-starter): Fully accessible starter for kickstarting Astro projects, with Tailwind.
 - [Accessible Astro Components](https://github.com/incluud/accessible-astro-components/): Library of reusable, accessible components built for Astro.
 - [Accessible Astro Dashboard](https://github.com/incluud/accessible-astro-dashboard/): User-friendly dashboard interface with a login screen and widgets.
+- [Accessible Astro Launcher](https://github.com/incluud/accessible-astro-launcher): Command palette/launcher component for Astro projects.
 - [Accessible Astro Docs](https://github.com/incluud/accessible-astro-docs): Comprehensive documentation for all Accessible Astro projects.
 - [Color Contrast Checker](https://github.com/incluud/color-contrast-checker): WCAG-compliant color contrast checker with design system token generation.
 
@@ -89,11 +84,11 @@ Check out our [roadmap](https://github.com/orgs/incluud/projects/4/views/1) to s
 
 ## Contributing
 
-We welcome contributions to improve the documentation! You can help by:
+We welcome contributions to improve the dashboard! You can help by:
 
-1. [Filing an issue](https://github.com/incluud/accessible-astro-starter/issues)
-2. [Submitting a pull request](https://github.com/incluud/accessible-astro-starter/pulls)
-3. [Starting a discussion](https://github.com/incluud/accessible-astro-starter/discussions)
+1. [Filing an issue](https://github.com/incluud/accessible-astro-dashboard/issues)
+2. [Submitting a pull request](https://github.com/incluud/accessible-astro-dashboard/pulls)
+3. [Starting a discussion](https://github.com/incluud/accessible-astro-dashboard/discussions)
 4. [Supporting on Open Collective](https://opencollective.com/incluud)
 
 ## Support this project
@@ -113,8 +108,8 @@ We want to express our heartfelt gratitude to everyone who contributes to making
 - **The web community** for embracing and promoting web accessibility
 - **You, the developer** for choosing to make your projects more accessible
 
-<a href="https://github.com/incluud/accessible-astro-starter/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=incluud/accessible-astro-starter" />
+<a href="https://github.com/incluud/accessible-astro-dashboard/graphs/contributors">
+  <img alt="Accessible Astro Dashboard contributors" src="https://contrib.rocks/image?repo=incluud/accessible-astro-dashboard" />
 </a><br /><br />
 
 Together, we're not just building documentation or components – we're creating a more inclusive and accessible web for everyone. Every contribution, whether it's code, documentation, bug reports, or feedback, helps move us closer to this goal. ✨

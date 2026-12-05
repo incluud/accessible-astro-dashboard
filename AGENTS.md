@@ -1,6 +1,6 @@
 # Accessible Astro Dashboard
 
-An accessible dashboard theme for Astro with authentication, server-side rendering, and WCAG 2.2 AA compliance.
+An accessible dashboard theme for Astro with authentication and server-side rendering, built with WCAG 2.2 AA guidelines in mind.
 
 ## Project Overview
 
@@ -14,14 +14,25 @@ Check `package.json` for current version and all dependencies.
 
 ### Key Dependencies
 
-- `astro` - Framework (Astro 7.x)
+- `astro` - Framework (Astro 7.x, Node 24+ — see `.nvmrc`)
 - `accessible-astro-components` - Core component library
+- `accessible-astro-launcher` - Command launcher and preference controls
 - `tailwindcss` - Styling (v4.x with Vite plugin)
 - `@astrojs/mdx` - MDX support
 - `@astrojs/netlify` - Netlify SSR adapter
 - `astro-icon` - Icon system (using Lucide icon set)
 - ESLint with `eslint-plugin-jsx-a11y-x` - Accessibility linting
 - Prettier with Astro and Tailwind plugins - Code formatting
+
+## Project Purpose
+
+This is the **dashboard theme** of the Accessible Astro ecosystem:
+
+- **Target Audience**: Developers building dashboards and administration interfaces
+- **Features**: Protected routes, data tables, project briefs, messages, media, notifications, and settings
+- **Showcase**: Demonstrates dashboard-oriented components from `accessible-astro-components`
+- **Accessibility**: Use WCAG 2.2 AA as the contribution target and verify relevant behavior when making changes
+- **Rendering**: Server-side rendering with the Netlify adapter and demo authentication middleware
 
 ## Authentication System
 
@@ -30,8 +41,8 @@ This project includes a simple demo authentication system via middleware:
 - **Demo Credentials**:
   - Email: `admin@astro.demo`
   - Password: `Astronaut570`
-- **Auth Cookie**: `auth-token` (httpOnly, secure, 7-day expiry)
-- **Protected Routes**: `/`, `/users`, `/projects`, `/messages`, `/media`, `/settings`
+- **Auth Cookie**: `auth-token` (httpOnly, secure on HTTPS, sameSite strict, 7-day expiry)
+- **Protected Routes**: `/`, `/users`, `/projects`, `/messages`, `/media`, `/notifications`, `/settings`
 - **Public Routes**: `/login`, `/404`
 - **Logout**: Navigate to `/logout` to clear auth session
 
@@ -75,7 +86,7 @@ Use Node.js 24.22.3 or newer. Run `nvm install` and `nvm use` to install and sel
 
 ### Workspace Development (Symlinked Components)
 
-This project can work with locally linked `accessible-astro-components`:
+This project can work with locally linked `accessible-astro-components` and `accessible-astro-launcher`:
 
 - The `astro.config.mjs` automatically detects symlinked packages
 - When symlinks are detected, it enables:
@@ -104,8 +115,8 @@ npm link accessible-astro-components
   - `@content` → `./src/content`
   - `@pages` → `./src/pages`
   - `@public` → `./public`
-  - `@post-images` → `./public/posts`
-  - `@project-images` → `./public/projects`
+
+The list above reflects Vite aliases in `astro.config.mjs`. `tsconfig.json` also declares `@utils/*`; it currently has no matching explicit Vite alias.
 
 ### Formatting
 
@@ -127,8 +138,10 @@ npm link accessible-astro-components
 
 - **Tailwind CSS v4** with Vite plugin
 - **SCSS** with custom utilities in `src/assets/scss/`
+- **Modern OKLCH** color system with palettes derived from brand colors
 - Use logical properties (e.g., `inline-start` instead of `left`)
 - Custom properties for theming
+- **Atkinson Hyperlegible** font for improved readability
 
 ### Image Assets
 
@@ -137,7 +150,7 @@ npm link accessible-astro-components
 
 ## Accessibility Requirements
 
-This project follows **WCAG 2.2 AA** standards. When contributing:
+Use **WCAG 2.2 AA** as the accessibility target. When contributing:
 
 ### Essential Practices
 
@@ -149,6 +162,7 @@ This project follows **WCAG 2.2 AA** standards. When contributing:
 6. **ARIA**: Only use ARIA when native HTML is insufficient
 7. **Heading Hierarchy**: Maintain proper h1-h6 order
 8. **Forms**: Use `<label>`, proper input types, and error messages
+9. **Motion**: Respect `prefers-reduced-motion` for all animations
 
 ### Testing
 
@@ -157,25 +171,39 @@ This project follows **WCAG 2.2 AA** standards. When contributing:
 - Use ESLint's jsx-a11y rules to catch common issues
 - Check color contrast ratios
 - Verify `prefers-reduced-motion` is respected
+- Test responsive design on mobile
 
 ## File Structure
 
 ```
 src/
 ├── components/          # Custom dashboard components
+│   ├── Navigation.astro
+│   ├── LauncherConfig.astro
+│   ├── LoginForm.astro
+│   └── SiteMeta.astro
 ├── content/             # MDX content (projects)
-├── layouts/             # Page layouts
-├── pages/               # Route pages (index, login, etc.)
+├── layouts/
+│   └── DefaultLayout.astro  # Shared dashboard and login layout
+├── pages/               # File-based routes
+│   ├── index.astro      # Dashboard overview
+│   ├── login.astro      # Demo login
+│   ├── projects.astro   # Project table and briefs
+│   ├── notifications.astro
+│   └── ... (users, messages, media, settings, 404)
 ├── assets/
 │   ├── images/          # Static images
 │   ├── img/             # SVG assets (logos, etc.)
 │   └── scss/            # SCSS utility classes
-├── styles/              # Global styles (Tailwind)
+├── styles/
+│   └── tailwind.css     # Global Tailwind styles
 ├── middleware.ts        # Auth middleware (DEMO ONLY - see Security section)
 ├── content.config.ts    # Content collections config
 └── env.d.ts             # Type definitions
 
-public/                  # Static assets (fonts, images)
+public/                  # Static assets (served as-is)
+├── fonts/               # Atkinson Hyperlegible web fonts
+└── favicon.svg
 ```
 
 **Important**: The `middleware.ts` file contains demo authentication only. Replace with a proper auth service for production.
@@ -199,6 +227,7 @@ import { Button, Modal, DarkMode } from 'accessible-astro-components'
 - Add proper ARIA attributes when needed
 - Ensure keyboard accessibility
 - Follow existing patterns in the codebase
+- Import and use components from the package when possible
 
 ## Content Collections
 
@@ -208,6 +237,22 @@ The project uses Astro Content Collections for MDX content:
 - Schema defined in `src/content.config.ts`
 - Use frontmatter for metadata
 - Query with `getCollection()` API
+
+### Adding Projects
+
+Projects are MDX content in `src/content/projects/`:
+
+1. Create a new `.mdx` file in `src/content/projects/`.
+2. Add frontmatter following the schema in `src/content.config.ts`.
+3. Write the project brief in MDX format.
+4. Check the project table and brief drawer on `/projects`.
+
+## Key Pages and Features
+
+- **Dashboard (`index.astro`)**: Overview with quick links, statistics, and team information
+- **Login (`login.astro`)**: Demo authentication form handled by middleware
+- **Projects (`projects.astro`)**: Searchable, sortable project table and MDX brief drawers
+- **Users, messages, media, notifications, and settings**: Dashboard component demonstrations with sample data
 
 ## Deployment
 
@@ -219,6 +264,14 @@ This project is configured for **Netlify** deployment with SSR:
 4. Environment variables (if needed):
    - Set via Netlify dashboard
    - Access via `import.meta.env`
+
+### Build Configuration
+
+- Site URL configured in `astro.config.mjs`: `site: 'https://accessible-astro-dashboard.incluud.dev'`
+- `output: 'server'` and `@astrojs/netlify` provide SSR
+- `compressHTML: true` compresses HTML output
+- No sitemap or separate asset compression integration is configured
+- Use `npx netlify-cli serve` for production previews; `npm run preview` is not supported by this adapter
 
 ## Security Considerations
 
@@ -242,14 +295,14 @@ The `src/middleware.ts` file contains a simple authentication demo that:
 
 ### Current Security Measures
 
-- **Cookies**: Using httpOnly, secure, sameSite strict for auth token
+- **Cookies**: Using httpOnly, secure on HTTPS, sameSite strict for auth token
 - **Dependencies**: Keep updated for security patches
 
 ### Protected Routes
 
 Protected routes are defined in `src/middleware.ts`:
 
-- Dashboard pages: `/`, `/users`, `/projects`, `/messages`, `/media`, `/settings`
+- Dashboard pages: `/`, `/users`, `/projects`, `/messages`, `/media`, `/notifications`, `/settings`
 - Public pages: `/login`, `/404`
 - Logout endpoint: `/logout`
 
@@ -284,11 +337,14 @@ type(scope): subject
   - Test keyboard navigation
   - Verify no console errors
   - Check responsive design on mobile
+  - Test with screen reader if accessibility-related
+  - Verify `prefers-reduced-motion` respected
 - **Include in PR description**:
   - What changed and why
   - Any accessibility considerations
   - Screenshots/videos for UI changes
-  - Testing steps
+  - Testing steps performed
+  - Which pages are affected
 
 ## Troubleshooting
 
@@ -310,6 +366,21 @@ type(scope): subject
 1. Clear cache: `rm -rf node_modules/.astro node_modules/.vite`
 2. Reinstall: `rm -rf node_modules && npm install`
 3. Check Node version compatibility (Node 24.22.3+; run `nvm use`)
+4. Verify imported images exist in `src/assets/images/` and URL-based assets exist in `public/`
+
+### Content Collections Not Working
+
+1. Verify schema in `src/content.config.ts`
+2. Check frontmatter matches schema
+3. Restart dev server
+4. Clear Astro cache: `rm -rf node_modules/.astro`
+
+### Styles Not Loading
+
+1. Check Tailwind entry: `src/styles/tailwind.css` (Tailwind v4, no `tailwind.config.js`)
+2. Verify Vite plugin in `astro.config.mjs`
+3. Clear cache and rebuild
+4. Check browser console for CSS errors
 
 ## Related Projects
 
@@ -317,6 +388,7 @@ This is part of the Accessible Astro ecosystem:
 
 - **[Accessible Astro Components](https://github.com/incluud/accessible-astro-components)**: Component library (dependency)
 - **[Accessible Astro Starter](https://github.com/incluud/accessible-astro-starter)**: General purpose starter
+- **[Accessible Astro Launcher](https://github.com/incluud/accessible-astro-launcher)**: Command launcher and preference controls
 - **[Accessible Astro Docs](https://github.com/incluud/accessible-astro-docs)**: Documentation site
 
 ## Resources
@@ -325,4 +397,5 @@ This is part of the Accessible Astro ecosystem:
 - [Astro Documentation](https://docs.astro.build/)
 - [Tailwind CSS v4](https://tailwindcss.com/docs)
 - [ARIA Authoring Practices](https://www.w3.org/WAI/ARIA/apg/)
+- [MDX Documentation](https://mdxjs.com/)
 - [Project Roadmap](https://github.com/orgs/incluud/projects/4/views/1)
