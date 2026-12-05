@@ -1,7 +1,9 @@
 @use './mixins' as *;
 
-@view-transition {
-  navigation: auto;
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
 }
 
 body {
@@ -17,6 +19,13 @@ body {
   -webkit-font-smoothing: antialiased;
   background-color: var(--background-color);
   color: var(--foreground-color);
+}
+
+// The body is a flex container, so keep the skip link wrapper out of the layout flow
+body > .skip-link {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
 }
 
 a {
@@ -58,4 +67,14 @@ footer a {
 *:focus:not(:focus-visible) {
   outline: none;
   box-shadow: none;
+}
+
+// Notifications set their own background and text color pair. The global link color only
+// contrasts with the page background, so links inside a notification follow its text color.
+.notification a {
+  &,
+  &:where(:hover, :focus-visible) {
+    color: inherit;
+    text-decoration-color: currentColor;
+  }
 }

@@ -3,12 +3,12 @@ import '../styles/tailwind.css'
 import '../assets/scss/index.scss'
 import SiteMeta from '@components/SiteMeta.astro'
 import Navigation from '@components/Navigation.astro'
-import { DarkMode } from 'accessible-astro-components'
+import { DarkMode, HighContrast, ReducedMotion, SkipLink, ToastProvider } from 'accessible-astro-components'
 import { ClientRouter } from 'astro:transitions'
 
 const {
-  title = 'Accessible Astro',
-  description = 'A starter project with accessibility features using Astro static site builder. Contains accessible landmarks, skip links, a dark mode color scheme, better focus outline and keyboard menu navigation.',
+  title = 'Accessible Astro Dashboard',
+  description = 'An accessible dashboard theme for Astro with a login page, data tables, drawers, toasts and a launcher, built on WCAG 2.2 AA.',
   url = Astro.site,
   image = 'social-preview-image.png',
   author = 'Incluud',
@@ -21,23 +21,42 @@ const isLoginPage = Astro.url.pathname === '/login'
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
 
     <!-- favicon -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
-    <SiteMeta title={title} description={description.substring(0, 100)} url={url} image={image} author={author} />
+    <SiteMeta title={title} description={description} url={url} image={image} author={author} />
 
     <!-- Enable Astro View Transitions for all browsers -->
     <ClientRouter />
   </head>
   <body class={!isLoginPage ? 'flex flex-col md:gap-8 md:flex-row' : ''}>
+    <SkipLink />
+    <!-- Hidden preference controllers provide the global APIs used by the launcher switches -->
+    <div hidden>
+      <DarkMode />
+      <HighContrast />
+      <ReducedMotion />
+    </div>
     {!isLoginPage && <Navigation isFloating={true} />}
-    <main id="main-content" transition:animate="fade">
+    <main id="main-content" tabindex="-1" transition:animate="fade">
       <slot />
     </main>
-    <!-- <ToastProvider position="bottom-right" duration={5000} /> -->
-    <!-- Hidden DarkMode component provides the global API and handles launcher integration -->
-    <DarkMode class="sr-only" />
+    <ToastProvider position="bottom-right" duration={5000} maxToasts={3} />
   </body>
 </html>
+
+<script>
+  // ClientRouter replaces the focused element on navigation, so move focus to the new main content
+  let isInitialLoad = true
+
+  document.addEventListener('astro:page-load', () => {
+    if (isInitialLoad) {
+      isInitialLoad = false
+      return
+    }
+
+    if (window.location.hash) return
+    document.querySelector<HTMLElement>('#main-content')?.focus({ preventScroll: true })
+  })
+</script>

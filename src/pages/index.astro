@@ -1,7 +1,7 @@
 ---
 import DefaultLayout from '@layouts/DefaultLayout.astro'
 import { getCollection } from 'astro:content'
-import { Badge, Button, Drawer, Heading, ToastProvider, Tooltip } from 'accessible-astro-components'
+import { Badge, Button, Drawer, Heading, Tooltip } from 'accessible-astro-components'
 
 const projects = (await getCollection('projects'))
   .sort((a, b) => a.data.order - b.data.order)
@@ -152,7 +152,6 @@ const activity = [
         </div>
       </Drawer>
     ))}
-    <ToastProvider position="bottom-right" duration={5000} maxToasts={3} />
   </div>
 </DefaultLayout>
 
