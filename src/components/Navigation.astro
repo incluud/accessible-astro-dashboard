@@ -61,10 +61,10 @@ const menuLowerItems = [
   },
 ]
 
-const activeMenuItem = Astro.url.pathname
-  ? menuUpperItems.find((item) => item.href === Astro.url.pathname) ||
-    menuLowerItems.find((item) => item.href === Astro.url.pathname)
-  : null
+const pathname = Astro.url.pathname.replace(/\/$/, '') || '/'
+
+const isCurrentPage = (href: string) =>
+  href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`)
 
 const user = {
   name: 'Mark Teekman',
@@ -76,19 +76,24 @@ const allMenuItems = [...menuUpperItems, ...menuLowerItems]
 
 <LauncherConfig navigationItems={allMenuItems} />
 
-<div class="mobile-menu space-between flex items-center gap-2 px-4 py-2 md:hidden">
+<header class="mobile-menu space-between flex items-center gap-2 px-4 py-2 md:hidden">
   <Logo />
   <button
+    type="button"
     aria-expanded="false"
-    aria-haspopup="true"
-    class="flex items-center gap-2 rounded-lg border border-neutral-600 p-2"
+    aria-controls="main-navigation"
+    class="flex items-center gap-2 rounded-lg border p-2"
   >
-    <span>Menu</span>
+    <span class="sr-only">Menu</span>
+    <span class="mobile-menu-label" aria-hidden="true">
+      Menu
+    </span>
     <Icon aria-hidden="true" name="lucide:menu" size="1.5rem" />
     <Icon aria-hidden="true" name="lucide:x" size="1.5rem" />
   </button>
-</div>
+</header>
 <nav
+  id="main-navigation"
   aria-label="Main"
   class:list={['space-between shrink-0 flex-col gap-2', { 'is-floating md:rounded-lg': isFloating }]}
 >
@@ -97,18 +102,18 @@ const allMenuItems = [...menuUpperItems, ...menuLowerItems]
       <Logo />
     </li>
     <li class="search">
-      <LauncherTrigger launcherId="dashboard-launcher" placeholder="Open launcher.." />
+      <LauncherTrigger launcherId="dashboard-launcher" placeholder="Open launcher" />
     </li>
     <li class="toggle">
-      <button aria-expanded="false">
+      <button type="button">
         <Icon aria-hidden="true" name="lucide:panel-left-open" size="1.5rem" />
         <Icon aria-hidden="true" name="lucide:panel-left-close" size="1.5rem" />
-        <span>Expand</span>
+        <span>Expand sidebar</span>
       </button>
     </li>
     {menuUpperItems.map((item) => (
-      <li class:list={activeMenuItem === item ? 'is-active' : ''}>
-        <Link href={item.href}>
+      <li>
+        <Link href={item.href} aria-current={isCurrentPage(item.href) ? 'page' : undefined}>
           <Icon aria-hidden="true" name={item.icon} size="1.5rem" />
           <span>{item.label}</span>
         </Link>
@@ -118,7 +123,7 @@ const allMenuItems = [...menuUpperItems, ...menuLowerItems]
   <ul class="menu flex flex-col gap-2 rounded-lg">
     {menuLowerItems.map((item) => (
       <li>
-        <Link href={item.href}>
+        <Link href={item.href} aria-current={isCurrentPage(item.href) ? 'page' : undefined}>
           <Icon aria-hidden="true" name={item.icon} size="1.5rem" />
           <span>{item.label}</span>
         </Link>
@@ -131,103 +136,102 @@ const allMenuItems = [...menuUpperItems, ...menuLowerItems]
 </nav>
 
 <script>
+  const mobileQuery = window.matchMedia('(min-width: 768px)')
+
+  const getMobileElements = () => {
+    const button = document.querySelector<HTMLButtonElement>('.mobile-menu button')
+    const navigation = document.querySelector<HTMLElement>('#main-navigation')
+    return button && navigation ? { button, navigation } : null
+  }
+
+  const setMobileMenu = (isOpen: boolean) => {
+    const elements = getMobileElements()
+    if (!elements) return
+
+    elements.button.setAttribute('aria-expanded', String(isOpen))
+    elements.button.querySelector('.mobile-menu-label')!.textContent = isOpen ? 'Close' : 'Menu'
+  }
+
+  const isMobileMenuOpen = () => getMobileElements()?.button.getAttribute('aria-expanded') === 'true'
+
   document.addEventListener('astro:page-load', () => {
-    const mobileMenu = document.querySelector('.mobile-menu button')
-    if (!mobileMenu) return
+    const elements = getMobileElements()
+    if (!elements) return
 
-    const openMobileMenu = () => {
-      mobileMenu.setAttribute('aria-expanded', 'true')
-      mobileMenu.querySelector('span:first-of-type')!.textContent = 'Close'
+    const { button, navigation } = elements
+    setMobileMenu(false)
+
+    button.addEventListener('click', () => setMobileMenu(!isMobileMenuOpen()))
+
+    // Close the menu when focus leaves it, so it never covers the focused element
+    const closeOnFocusOut = (event: FocusEvent) => {
+      const nextTarget = event.relatedTarget as Node | null
+      if (!isMobileMenuOpen() || !nextTarget) return
+      if (button.contains(nextTarget) || navigation.contains(nextTarget)) return
+      setMobileMenu(false)
     }
 
-    const closeMobileMenu = () => {
-      mobileMenu.setAttribute('aria-expanded', 'false')
-      mobileMenu.querySelector('span:first-of-type')!.textContent = 'Menu'
-    }
+    button.addEventListener('focusout', closeOnFocusOut)
+    navigation.addEventListener('focusout', closeOnFocusOut)
+  })
 
-    mobileMenu.addEventListener('click', () => {
-      const isExpanded = mobileMenu.getAttribute('aria-expanded') === 'true'
-      if (isExpanded) {
-        closeMobileMenu()
-      } else {
-        openMobileMenu()
-      }
-    })
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || !isMobileMenuOpen()) return
 
-    const mediaQuery = window.matchMedia('(min-width: 768px)')
-    const handleViewportChange = ({ matches }: { matches: boolean }) => {
-      if (matches) {
-        closeMobileMenu()
-      }
-    }
+    setMobileMenu(false)
+    getMobileElements()?.button.focus()
+  })
 
-    // Initialize on page load
-    handleViewportChange({ matches: mediaQuery.matches })
-
-    // Listen for viewport changes
-    mediaQuery.addEventListener('change', handleViewportChange)
+  mobileQuery.addEventListener('change', ({ matches }) => {
+    if (matches) setMobileMenu(false)
   })
 </script>
 
 <script is:inline>
-  const initializeNavigation = () => {
-    const mainNavigation = document.querySelector('nav[aria-label="Main"]')
-    if (!mainNavigation) return
+  ;(() => {
+    const sidebarQuery = window.matchMedia('(max-width: 900px)')
 
-    const toggleButton = mainNavigation.querySelector('.toggle button[aria-expanded]')
-    if (!toggleButton) return
-
-    const savedNavigationState = localStorage.getItem('navigation-expanded')
-
-    const expandMenu = () => {
-      toggleButton.setAttribute('aria-expanded', 'true')
-      toggleButton.querySelector('span').textContent = 'Collapse'
-      mainNavigation.classList.add('is-expanded')
+    const getSidebar = () => {
+      const navigation = document.querySelector('#main-navigation')
+      const toggleButton = navigation?.querySelector('.toggle button')
+      return navigation && toggleButton ? { navigation, toggleButton } : null
     }
 
-    const collapseMenu = () => {
-      toggleButton.setAttribute('aria-expanded', 'false')
-      toggleButton.querySelector('span').textContent = 'Expand'
-      mainNavigation.classList.remove('is-expanded')
+    const setSidebar = (isExpanded) => {
+      const sidebar = getSidebar()
+      if (!sidebar) return
+
+      sidebar.navigation.classList.toggle('is-expanded', isExpanded)
+      sidebar.toggleButton.querySelector('span').textContent = isExpanded ? 'Collapse sidebar' : 'Expand sidebar'
     }
 
-    if (savedNavigationState === 'true') {
-      expandMenu()
-    }
+    const initializeSidebar = () => {
+      const sidebar = getSidebar()
+      if (!sidebar) return
 
-    // Set up toggle listener only once
-    if (!toggleButton.dataset.listenerAttached) {
-      toggleButton.dataset.listenerAttached = 'true'
+      setSidebar(!sidebarQuery.matches && localStorage.getItem('navigation-expanded') === 'true')
 
-      toggleButton.addEventListener('click', () => {
-        const isExpanded = toggleButton.getAttribute('aria-expanded') === 'true'
+      if (sidebar.toggleButton.dataset.listenerAttached) return
+      sidebar.toggleButton.dataset.listenerAttached = 'true'
 
-        if (!isExpanded) {
-          expandMenu()
-          localStorage.setItem('navigation-expanded', 'true')
-        } else {
-          collapseMenu()
-          localStorage.setItem('navigation-expanded', 'false')
-        }
+      sidebar.toggleButton.addEventListener('click', () => {
+        const isExpanded = !sidebar.navigation.classList.contains('is-expanded')
+        setSidebar(isExpanded)
+        localStorage.setItem('navigation-expanded', String(isExpanded))
       })
     }
 
-    const mediaQuery = window.matchMedia('(max-width: 900px)')
-    const handleViewportChange = ({ matches }) => {
-      if (matches) {
-        collapseMenu()
-      }
-    }
+    initializeSidebar()
 
-    handleViewportChange({ matches: mediaQuery.matches })
-    mediaQuery.addEventListener('change', handleViewportChange)
-  }
+    // Inline scripts run again after every page swap, so register document-level listeners only once
+    if (window.sidebarListenersAttached) return
+    window.sidebarListenersAttached = true
 
-  // Initialize on first load
-  initializeNavigation()
-
-  // Re-initialize after each page swap (before transition animation completes)
-  document.addEventListener('astro:after-swap', initializeNavigation)
+    document.addEventListener('astro:after-swap', initializeSidebar)
+    sidebarQuery.addEventListener('change', ({ matches }) => {
+      if (matches) setSidebar(false)
+    })
+  })()
 </script>
 
 <style lang="scss">
@@ -237,21 +241,30 @@ const allMenuItems = [...menuUpperItems, ...menuLowerItems]
   :root {
     --mobile-menu-height: 64px;
     --navigation-bg: light-dark(var(--color-neutral-200), var(--color-neutral-800));
-    --interaction-color: light-dark(var(--color-secondary-200), var(--color-secondary-100));
+    --navigation-border: light-dark(var(--color-neutral-600), var(--color-neutral-600));
+    --interaction-color: light-dark(var(--color-secondary-200), var(--color-secondary-500));
+    --current-indicator-color: light-dark(var(--color-secondary-500), var(--color-secondary-100));
     --launcher-border: light-dark(var(--color-neutral-600), var(--color-neutral-500));
-    --launcher-highlight-border: var(--interaction-color);
+    --launcher-highlight-border: light-dark(var(--color-secondary-500), var(--color-secondary-100));
     --launcher-text-muted: var(--foreground-color);
+  }
+
+  :global(.high-contrast) {
+    --navigation-border: var(--border-color);
+    --launcher-border: var(--border-color);
   }
 
   .mobile-menu {
     position: relative;
     z-index: var(--z-index-2);
-    border-bottom: 1px solid light-dark(var(--color-neutral-600), var(--color-neutral-700));
+    border-bottom: 1px solid var(--navigation-border);
     background-color: var(--navigation-bg);
     inline-size: 100%;
     block-size: var(--mobile-menu-height);
 
-    button:not(.launcher-trigger) {
+    > button {
+      border-color: var(--launcher-border);
+
       svg:first-of-type {
         display: block;
       }
@@ -279,13 +292,7 @@ const allMenuItems = [...menuUpperItems, ...menuLowerItems]
         opacity: 0;
         z-index: var(--z-index-1);
         inset: 0 0 auto 0;
-        border-bottom: 1px solid light-dark(var(--color-neutral-600), var(--color-neutral-700));
-
-        @include breakpoint(m) {
-          display: flex;
-          translate: 0 0;
-          opacity: 1;
-        }
+        border-bottom: 1px solid var(--navigation-border);
 
         @media (prefers-reduced-motion: no-preference) {
           transition-behavior: allow-discrete;
@@ -299,6 +306,14 @@ const allMenuItems = [...menuUpperItems, ...menuLowerItems]
           display: none;
         }
 
+        .search {
+          padding: var(--space-s) var(--space-s) 0;
+        }
+
+        :global(.launcher-trigger .placeholder) {
+          display: flex;
+        }
+
         :global(.avatar) {
           padding: 0 var(--space-s) var(--space-s) var(--space-s);
 
@@ -309,7 +324,7 @@ const allMenuItems = [...menuUpperItems, ...menuLowerItems]
         }
 
         a,
-        button:not(.launcher-trigger) {
+        button:not(.trigger) {
           display: flex;
           align-items: center;
           gap: var(--space-2xs);
@@ -317,12 +332,6 @@ const allMenuItems = [...menuUpperItems, ...menuLowerItems]
 
           &::before {
             border-radius: 0;
-          }
-
-          &:where(:hover, :focus-visible) {
-            &::before {
-              opacity: 0.5;
-            }
           }
         }
       }
@@ -352,9 +361,8 @@ const allMenuItems = [...menuUpperItems, ...menuLowerItems]
     --menu-width: 64px;
 
     display: none;
-    transition: inline-size var(--animation-speed-fast) var(--cubic-bezier);
     border-right-width: 1px;
-    border-color: light-dark(var(--color-neutral-600), var(--color-neutral-700));
+    border-color: var(--navigation-border);
     background-color: var(--navigation-bg);
     color: var(--foreground-color);
 
@@ -364,6 +372,10 @@ const allMenuItems = [...menuUpperItems, ...menuLowerItems]
       padding-block: var(--space-xs);
       inline-size: var(--menu-width);
       min-block-size: 100dvh;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: inline-size var(--animation-speed-fast) var(--cubic-bezier);
     }
 
     &.is-floating {
@@ -380,7 +392,7 @@ const allMenuItems = [...menuUpperItems, ...menuLowerItems]
 
       @include breakpoint(m) {
         a,
-        button:not(.launcher-trigger) {
+        button:not(.trigger) {
           display: flex;
           align-items: center;
           gap: var(--space-2xs);
@@ -395,21 +407,44 @@ const allMenuItems = [...menuUpperItems, ...menuLowerItems]
         :global(.logo p),
         :global(.avatar .content p) {
           opacity: 1;
-          transition:
-            opacity var(--animation-speed-fast) var(--cubic-bezier) 100ms,
-            max-inline-size var(--animation-speed-fast) var(--cubic-bezier);
           max-inline-size: 200px;
+
+          @media (prefers-reduced-motion: no-preference) {
+            transition:
+              opacity var(--animation-speed-fast) var(--cubic-bezier) 100ms,
+              max-inline-size var(--animation-speed-fast) var(--cubic-bezier);
+          }
         }
 
+        // Reveal the launcher text after the sidebar has started widening, so it never overflows the trigger
         :global(.launcher-trigger .placeholder),
         :global(.launcher-trigger .shortcut) {
           display: flex;
+          opacity: 1;
+
+          @media (prefers-reduced-motion: no-preference) {
+            transition: opacity var(--animation-speed-fast) var(--cubic-bezier) 100ms;
+
+            @starting-style {
+              opacity: 0;
+            }
+          }
         }
       }
     }
 
+    :global(.launcher-trigger),
+    :global(.launcher-trigger .trigger) {
+      inline-size: 100%;
+    }
+
+    :global(.launcher-trigger .trigger) {
+      min-block-size: var(--target-size-max);
+      overflow: clip;
+    }
+
     a,
-    button:not(.launcher-trigger) {
+    button:not(.trigger) {
       display: grid;
       position: relative;
       place-items: center;
@@ -420,26 +455,42 @@ const allMenuItems = [...menuUpperItems, ...menuLowerItems]
     }
 
     a::before,
-    button:not(.launcher-trigger)::before {
+    button:not(.trigger)::before {
       position: absolute;
       opacity: 0;
-      transition: all var(--animation-speed-fast) var(--cubic-bezier);
       inset: 0;
       border-radius: inherit;
       background-color: var(--interaction-color);
       pointer-events: none;
+      content: '';
+
+      @media (prefers-reduced-motion: no-preference) {
+        transition: opacity var(--animation-speed-fast) var(--cubic-bezier);
+      }
+    }
+
+    a[aria-current='page']::after {
+      position: absolute;
+      inset-block: var(--space-2xs);
+      inset-inline-start: 0;
+      border-radius: var(--radius-s);
+      background-color: var(--current-indicator-color);
+      inline-size: 4px;
       content: '';
     }
 
     :global(.logo p),
     :global(.avatar .content p) {
       opacity: 0;
-      transition:
-        opacity var(--animation-speed-fast) var(--cubic-bezier),
-        max-inline-size var(--animation-speed-fast) var(--cubic-bezier);
       max-inline-size: 0;
       overflow: hidden;
       white-space: nowrap;
+
+      @media (prefers-reduced-motion: no-preference) {
+        transition:
+          opacity var(--animation-speed-fast) var(--cubic-bezier),
+          max-inline-size var(--animation-speed-fast) var(--cubic-bezier);
+      }
     }
 
     :global(.launcher-trigger .placeholder),
@@ -447,8 +498,14 @@ const allMenuItems = [...menuUpperItems, ...menuLowerItems]
       display: none;
     }
 
-    &:has(.toggle button[aria-expanded='false']) {
+    &:not(.is-expanded) {
       --launcher-border: transparent;
+
+      :global(.launcher-trigger .trigger) {
+        @include breakpoint(m) {
+          justify-content: center;
+        }
+      }
 
       span {
         @include breakpoint(m) {
@@ -464,12 +521,12 @@ const allMenuItems = [...menuUpperItems, ...menuLowerItems]
 
   li.search {
     margin-block-end: var(--space-xs);
-    border-block-end: 1px solid light-dark(var(--color-neutral-600), var(--color-neutral-700));
+    border-block-end: 1px solid var(--navigation-border);
     padding-block-end: var(--space-xs);
   }
 
   li.user {
-    border-block-start: 1px solid light-dark(var(--color-neutral-600), var(--color-neutral-700));
+    border-block-start: 1px solid var(--navigation-border);
     padding-block-start: var(--space-xs);
   }
 
@@ -485,24 +542,22 @@ const allMenuItems = [...menuUpperItems, ...menuLowerItems]
       display: grid;
     }
 
-    button:not(.launcher-trigger) {
-      svg:first-of-type {
-        display: block;
-      }
+    svg:first-of-type {
+      display: block;
+    }
 
-      svg:last-of-type {
-        display: none;
-      }
+    svg:last-of-type {
+      display: none;
+    }
+  }
 
-      &[aria-expanded='true'] {
-        svg:first-of-type {
-          display: none;
-        }
+  .is-expanded .toggle {
+    svg:first-of-type {
+      display: none;
+    }
 
-        svg:last-of-type {
-          display: block;
-        }
-      }
+    svg:last-of-type {
+      display: block;
     }
   }
 
@@ -512,13 +567,25 @@ const allMenuItems = [...menuUpperItems, ...menuLowerItems]
     color: var(--foreground-color);
   }
 
-  .is-active a,
-  a:where(:hover, :focus-visible),
-  button:not(.launcher-trigger):where(:hover, :focus-visible) {
+  nav a[aria-current='page'],
+  nav a:where(:hover, :focus-visible),
+  nav button:not(.trigger):where(:hover, :focus-visible) {
     color: var(--foreground-color);
 
     &::before {
-      opacity: 0.5 !important;
+      opacity: 0.5;
+    }
+  }
+
+  @media (forced-colors: active) {
+    a[aria-current='page']::after {
+      background-color: Highlight;
+      forced-color-adjust: none;
+    }
+
+    a:where(:hover, :focus-visible) span,
+    button:not(.trigger):where(:hover, :focus-visible) span {
+      text-decoration: underline;
     }
   }
 </style>
