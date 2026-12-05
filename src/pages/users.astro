@@ -17,369 +17,368 @@ import {
   Drawer,
   Heading,
   Input,
-  Modal,
 } from 'accessible-astro-components'
 
 const users = [
   {
     id: 'USR-1001',
     name: 'Kathryn Murphy',
-    email: 'kathryn@example.com',
+    email: 'kathryn@northstar.example',
     role: 'Admin',
     status: 'Active',
     statusType: 'success',
-    orders: 128,
-    lastLogin: '2024-03-25',
+    projects: 3,
+    lastActive: '2026-11-25',
   },
   {
     id: 'USR-1002',
     name: 'Floyd Miles',
-    email: 'floyd@example.com',
-    role: 'Manager',
-    status: 'Pending',
-    statusType: 'warning',
-    orders: 74,
-    lastLogin: '2024-03-24',
+    email: 'floyd@northstar.example',
+    role: 'Project lead',
+    status: 'Active',
+    statusType: 'success',
+    projects: 2,
+    lastActive: '2026-11-24',
   },
   {
     id: 'USR-1003',
     name: 'Courtney Henry',
-    email: 'courtney@example.com',
-    role: 'Editor',
+    email: 'courtney@northstar.example',
+    role: 'Designer',
     status: 'Active',
     statusType: 'success',
-    orders: 45,
-    lastLogin: '2024-03-21',
+    projects: 3,
+    lastActive: '2026-11-23',
   },
   {
     id: 'USR-1004',
     name: 'Cody Fisher',
-    email: 'cody@example.com',
-    role: 'Viewer',
-    status: 'Suspended',
+    email: 'cody@northstar.example',
+    role: 'Guest',
+    status: 'Deactivated',
     statusType: 'error',
-    orders: 9,
-    lastLogin: '2024-03-18',
+    projects: 0,
+    lastActive: '2026-11-10',
   },
   {
     id: 'USR-1005',
     name: 'Darlene Robertson',
-    email: 'darlene@example.com',
-    role: 'Manager',
+    email: 'darlene@northstar.example',
+    role: 'Project lead',
     status: 'Active',
     statusType: 'success',
-    orders: 92,
-    lastLogin: '2024-03-17',
+    projects: 2,
+    lastActive: '2026-11-21',
   },
   {
     id: 'USR-1006',
     name: 'Albert Flores',
-    email: 'albert@example.com',
-    role: 'Editor',
+    email: 'albert@northstar.example',
+    role: 'Designer',
     status: 'Active',
     statusType: 'success',
-    orders: 36,
-    lastLogin: '2024-03-16',
+    projects: 3,
+    lastActive: '2026-11-20',
   },
   {
     id: 'USR-1007',
     name: 'Devon Lane',
-    email: 'devon@example.com',
-    role: 'Viewer',
-    status: 'Pending',
+    email: 'devon@northstar.example',
+    role: 'Guest',
+    status: 'Invited',
     statusType: 'warning',
-    orders: 18,
-    lastLogin: '2024-03-15',
+    projects: 0,
+    lastActive: null,
   },
   {
     id: 'USR-1008',
     name: 'Darrell Steward',
-    email: 'darrell@example.com',
+    email: 'darrell@northstar.example',
     role: 'Admin',
     status: 'Active',
     statusType: 'success',
-    orders: 142,
-    lastLogin: '2024-03-13',
+    projects: 3,
+    lastActive: '2026-11-18',
   },
   {
     id: 'USR-1009',
     name: 'Savannah Nguyen',
-    email: 'savannah@example.com',
-    role: 'Manager',
+    email: 'savannah@northstar.example',
+    role: 'Project lead',
     status: 'Active',
     statusType: 'success',
-    orders: 63,
-    lastLogin: '2024-03-12',
+    projects: 3,
+    lastActive: '2026-11-17',
   },
   {
     id: 'USR-1010',
     name: 'Arlene McCoy',
-    email: 'arlene@example.com',
-    role: 'Viewer',
-    status: 'Suspended',
+    email: 'arlene@northstar.example',
+    role: 'Guest',
+    status: 'Deactivated',
     statusType: 'error',
-    orders: 3,
-    lastLogin: '2024-03-10',
+    projects: 0,
+    lastActive: '2026-11-10',
   },
   {
     id: 'USR-1011',
     name: 'Leslie Alexander',
-    email: 'leslie@example.com',
-    role: 'Editor',
+    email: 'leslie@northstar.example',
+    role: 'Designer',
     status: 'Active',
     statusType: 'success',
-    orders: 57,
-    lastLogin: '2024-03-09',
+    projects: 2,
+    lastActive: '2026-11-15',
   },
   {
     id: 'USR-1012',
     name: 'Brooklyn Simmons',
-    email: 'brooklyn@example.com',
-    role: 'Viewer',
-    status: 'Pending',
+    email: 'brooklyn@northstar.example',
+    role: 'Guest',
+    status: 'Invited',
     statusType: 'warning',
-    orders: 12,
-    lastLogin: '2024-03-08',
+    projects: 0,
+    lastActive: null,
   },
   {
     id: 'USR-1013',
     name: 'Theresa Webb',
-    email: 'theresa@example.com',
-    role: 'Manager',
+    email: 'theresa@northstar.example',
+    role: 'Project lead',
     status: 'Active',
     statusType: 'success',
-    orders: 81,
-    lastLogin: '2024-03-06',
+    projects: 1,
+    lastActive: '2026-11-25',
   },
   {
     id: 'USR-1014',
     name: 'Marvin McKinney',
-    email: 'marvin@example.com',
-    role: 'Editor',
+    email: 'marvin@northstar.example',
+    role: 'Designer',
     status: 'Active',
     statusType: 'success',
-    orders: 52,
-    lastLogin: '2024-03-05',
+    projects: 2,
+    lastActive: '2026-11-24',
   },
   {
     id: 'USR-1015',
     name: 'Ronald Richards',
-    email: 'ronald@example.com',
-    role: 'Viewer',
-    status: 'Suspended',
+    email: 'ronald@northstar.example',
+    role: 'Guest',
+    status: 'Deactivated',
     statusType: 'error',
-    orders: 6,
-    lastLogin: '2024-03-04',
+    projects: 0,
+    lastActive: '2026-11-10',
   },
   {
     id: 'USR-1016',
     name: 'Annette Black',
-    email: 'annette@example.com',
+    email: 'annette@northstar.example',
     role: 'Admin',
     status: 'Active',
     statusType: 'success',
-    orders: 131,
-    lastLogin: '2024-03-03',
+    projects: 3,
+    lastActive: '2026-11-22',
   },
   {
     id: 'USR-1017',
     name: 'Kristin Watson',
-    email: 'kristin@example.com',
-    role: 'Manager',
-    status: 'Pending',
+    email: 'kristin@northstar.example',
+    role: 'Project lead',
+    status: 'Invited',
     statusType: 'warning',
-    orders: 28,
-    lastLogin: '2024-03-02',
+    projects: 0,
+    lastActive: null,
   },
   {
     id: 'USR-1018',
     name: 'Guy Hawkins',
-    email: 'guy@example.com',
-    role: 'Editor',
+    email: 'guy@northstar.example',
+    role: 'Designer',
     status: 'Active',
     statusType: 'success',
-    orders: 41,
-    lastLogin: '2024-03-01',
+    projects: 3,
+    lastActive: '2026-11-20',
   },
   {
     id: 'USR-1019',
     name: 'Cameron Williamson',
-    email: 'cameron@example.com',
+    email: 'cameron@northstar.example',
     role: 'Admin',
     status: 'Active',
     statusType: 'success',
-    orders: 119,
-    lastLogin: '2024-02-28',
+    projects: 3,
+    lastActive: '2026-11-19',
   },
   {
     id: 'USR-1020',
     name: 'Bessie Cooper',
-    email: 'bessie@example.com',
-    role: 'Manager',
-    status: 'Pending',
+    email: 'bessie@northstar.example',
+    role: 'Project lead',
+    status: 'Invited',
     statusType: 'warning',
-    orders: 66,
-    lastLogin: '2024-02-27',
+    projects: 0,
+    lastActive: null,
   },
   {
     id: 'USR-1021',
     name: 'Wade Warren',
-    email: 'wade@example.com',
-    role: 'Editor',
+    email: 'wade@northstar.example',
+    role: 'Designer',
     status: 'Active',
     statusType: 'success',
-    orders: 53,
-    lastLogin: '2024-02-25',
+    projects: 3,
+    lastActive: '2026-11-17',
   },
   {
     id: 'USR-1022',
     name: 'Jenny Wilson',
-    email: 'jenny@example.com',
-    role: 'Viewer',
-    status: 'Suspended',
+    email: 'jenny@northstar.example',
+    role: 'Guest',
+    status: 'Deactivated',
     statusType: 'error',
-    orders: 7,
-    lastLogin: '2024-02-24',
+    projects: 0,
+    lastActive: '2026-11-10',
   },
   {
     id: 'USR-1023',
     name: 'Robert Fox',
-    email: 'robert@example.com',
-    role: 'Manager',
+    email: 'robert@northstar.example',
+    role: 'Project lead',
     status: 'Active',
     statusType: 'success',
-    orders: 88,
-    lastLogin: '2024-02-22',
+    projects: 2,
+    lastActive: '2026-11-15',
   },
   {
     id: 'USR-1024',
     name: 'Esther Howard',
-    email: 'esther@example.com',
-    role: 'Editor',
+    email: 'esther@northstar.example',
+    role: 'Designer',
     status: 'Active',
     statusType: 'success',
-    orders: 47,
-    lastLogin: '2024-02-21',
+    projects: 3,
+    lastActive: '2026-11-14',
   },
   {
     id: 'USR-1025',
     name: 'Jacob Jones',
-    email: 'jacob@example.com',
-    role: 'Viewer',
-    status: 'Pending',
+    email: 'jacob@northstar.example',
+    role: 'Guest',
+    status: 'Invited',
     statusType: 'warning',
-    orders: 22,
-    lastLogin: '2024-02-19',
+    projects: 0,
+    lastActive: null,
   },
   {
     id: 'USR-1026',
     name: 'Jane Cooper',
-    email: 'jane@example.com',
+    email: 'jane@northstar.example',
     role: 'Admin',
     status: 'Active',
     statusType: 'success',
-    orders: 136,
-    lastLogin: '2024-02-18',
+    projects: 3,
+    lastActive: '2026-11-24',
   },
   {
     id: 'USR-1027',
     name: 'Ralph Edwards',
-    email: 'ralph@example.com',
-    role: 'Manager',
+    email: 'ralph@northstar.example',
+    role: 'Project lead',
     status: 'Active',
     statusType: 'success',
-    orders: 71,
-    lastLogin: '2024-02-16',
+    projects: 3,
+    lastActive: '2026-11-23',
   },
   {
     id: 'USR-1028',
     name: 'Megan Foster',
-    email: 'megan@example.com',
-    role: 'Viewer',
-    status: 'Suspended',
+    email: 'megan@northstar.example',
+    role: 'Guest',
+    status: 'Deactivated',
     statusType: 'error',
-    orders: 5,
-    lastLogin: '2024-02-15',
+    projects: 0,
+    lastActive: '2026-11-10',
   },
   {
     id: 'USR-1029',
     name: 'Jerome Bell',
-    email: 'jerome@example.com',
-    role: 'Editor',
+    email: 'jerome@northstar.example',
+    role: 'Designer',
     status: 'Active',
     statusType: 'success',
-    orders: 44,
-    lastLogin: '2024-02-13',
+    projects: 2,
+    lastActive: '2026-11-21',
   },
   {
     id: 'USR-1030',
     name: 'Eleanor Pena',
-    email: 'eleanor@example.com',
-    role: 'Manager',
-    status: 'Pending',
+    email: 'eleanor@northstar.example',
+    role: 'Project lead',
+    status: 'Invited',
     statusType: 'warning',
-    orders: 31,
-    lastLogin: '2024-02-12',
+    projects: 0,
+    lastActive: null,
   },
   {
     id: 'USR-1031',
     name: 'Corey Jackson',
-    email: 'corey@example.com',
+    email: 'corey@northstar.example',
     role: 'Admin',
     status: 'Active',
     statusType: 'success',
-    orders: 127,
-    lastLogin: '2024-02-10',
+    projects: 3,
+    lastActive: '2026-11-19',
   },
   {
     id: 'USR-1032',
     name: 'Dianne Russell',
-    email: 'dianne@example.com',
-    role: 'Editor',
+    email: 'dianne@northstar.example',
+    role: 'Designer',
     status: 'Active',
     statusType: 'success',
-    orders: 59,
-    lastLogin: '2024-02-09',
+    projects: 2,
+    lastActive: '2026-11-18',
   },
   {
     id: 'USR-1033',
     name: 'Sophie Turner',
-    email: 'sophie@example.com',
-    role: 'Viewer',
-    status: 'Suspended',
+    email: 'sophie@northstar.example',
+    role: 'Guest',
+    status: 'Deactivated',
     statusType: 'error',
-    orders: 11,
-    lastLogin: '2024-02-07',
+    projects: 0,
+    lastActive: '2026-11-10',
   },
   {
     id: 'USR-1034',
     name: 'Miles Carter',
-    email: 'miles@example.com',
-    role: 'Manager',
+    email: 'miles@northstar.example',
+    role: 'Project lead',
     status: 'Active',
     statusType: 'success',
-    orders: 83,
-    lastLogin: '2024-02-06',
+    projects: 1,
+    lastActive: '2026-11-16',
   },
   {
     id: 'USR-1035',
     name: 'Nina Patel',
-    email: 'nina@example.com',
-    role: 'Editor',
-    status: 'Pending',
+    email: 'nina@northstar.example',
+    role: 'Designer',
+    status: 'Invited',
     statusType: 'warning',
-    orders: 26,
-    lastLogin: '2024-02-04',
+    projects: 0,
+    lastActive: null,
   },
   {
     id: 'USR-1036',
     name: 'Owen Brooks',
-    email: 'owen@example.com',
-    role: 'Viewer',
+    email: 'owen@northstar.example',
+    role: 'Guest',
     status: 'Active',
     statusType: 'success',
-    orders: 38,
-    lastLogin: '2024-02-02',
+    projects: 3,
+    lastActive: '2026-11-14',
   },
 ]
 
@@ -387,9 +386,9 @@ const getStatusIcon = (status: string) => {
   switch (status) {
     case 'Active':
       return 'lucide:check'
-    case 'Pending':
+    case 'Invited':
       return 'lucide:clock-3'
-    case 'Suspended':
+    case 'Deactivated':
       return 'lucide:circle-slash'
     default:
       return 'lucide:circle'
@@ -407,54 +406,62 @@ const pageUsers = users
   .map((user) => ({
     ...user,
     statusIcon: getStatusIcon(user.status),
-    lastLoginLabel: new Date(user.lastLogin).toLocaleDateString('en-US', {
-      month: 'short',
-      day: '2-digit',
-      year: 'numeric',
-    }),
+    lastActiveLabel: user.lastActive
+      ? new Date(`${user.lastActive}T12:00:00Z`).toLocaleDateString('en-US', {
+          month: 'short',
+          day: '2-digit',
+          year: 'numeric',
+          timeZone: 'UTC',
+        })
+      : 'Not yet',
   }))
 ---
 
-<DefaultLayout title="Users">
+<DefaultLayout title="Users | Northstar Studio">
   <div class="users-page px-4 py-8">
     <Heading level="h1" size="h4">
       Users
     </Heading>
-    <p class="mt-2 text-neutral-600">
-      Manage user accounts, roles, and activity across the dashboard with this DataTable example. The view and delete
-      actions are for demonstration purposes only and do not change user data.
-    </p>
+    <p class="mt-2">Manage team members, workspace roles, and project involvement at Northstar Studio.</p>
+    <p class="demo-note mt-2">Demo workspace. Explore the sample team with search, sorting, and member details.</p>
 
     <div class="mt-6">
       <DataTable
-        caption="User accounts"
+        id="northstar-users"
+        caption="Northstar Studio team members"
         captionHidden={true}
         pageSize={pageSize}
         initialPage={currentPage}
         style="--data-table-min-width: 76rem"
       >
-        <DataTableSearch slot="search" label="Search users" placeholder="Search users..." />
+        <DataTableSearch
+          slot="search"
+          id="users-search"
+          label="Search team members"
+          placeholder="Search name, email, role, or status..."
+          aria-controls="northstar-users"
+        />
 
         <DataTableHeader>
-          <DataTableColumn sortable sorted="ascending" width="18%">
+          <DataTableColumn sortable sorted="ascending" width="17%">
             Name
           </DataTableColumn>
-          <DataTableColumn sortable width="22%">
+          <DataTableColumn sortable width="24%">
             Email
           </DataTableColumn>
-          <DataTableColumn sortable width="8.5%">
+          <DataTableColumn sortable width="12%">
             Role
           </DataTableColumn>
-          <DataTableColumn sortable numeric sortKey="orders" width="8.5%">
-            Orders
+          <DataTableColumn sortable numeric sortKey="projects" width="10%">
+            Projects
           </DataTableColumn>
-          <DataTableColumn sortable sortKey="last-login" width="12%">
-            Last login
+          <DataTableColumn sortable sortKey="last-active" width="12%">
+            Last active
           </DataTableColumn>
-          <DataTableColumn sortable width="11%">
+          <DataTableColumn sortable width="12%">
             Status
           </DataTableColumn>
-          <DataTableColumn class="data-table__column--actions" width="20%">
+          <DataTableColumn class="data-table__column--actions" width="13%">
             Actions
           </DataTableColumn>
         </DataTableHeader>
@@ -467,11 +474,11 @@ const pageUsers = users
               </DataTableCell>
               <DataTableCell>{user.email}</DataTableCell>
               <DataTableCell>{user.role}</DataTableCell>
-              <DataTableCell numeric sortKey="orders" sortValue={user.orders}>
-                {user.orders}
+              <DataTableCell numeric sortKey="projects" sortValue={user.projects}>
+                {user.projects}
               </DataTableCell>
-              <DataTableCell sortKey="last-login" sortValue={user.lastLogin}>
-                {user.lastLoginLabel}
+              <DataTableCell sortKey="last-active" sortValue={user.lastActive ?? ''}>
+                {user.lastActiveLabel}
               </DataTableCell>
               <DataTableCell>
                 <Badge type={user.statusType} size="sm" isPill={true}>
@@ -485,54 +492,48 @@ const pageUsers = users
                   variant="outlined"
                   type="default"
                   ariaLabel={`View details for ${user.name}`}
-                  data-user-edit
+                  data-user-details
                   data-user-id={user.id}
                   data-user-name={user.name}
                   data-user-email={user.email}
                   data-user-role={user.role}
-                  data-user-orders={user.orders}
-                  data-user-last-login={user.lastLoginLabel}
+                  data-user-projects={user.projects}
+                  data-user-last-active={user.lastActiveLabel}
                   data-user-status={user.status}
                   style={{ padding: '4px 12px' }}
                 >
                   View details
-                </Button>
-                <Button
-                  size="sm"
-                  variant="outlined"
-                  type="error"
-                  ariaLabel={`Delete ${user.name}`}
-                  data-user-delete
-                  data-user-name={user.name}
-                  style={{ padding: '4px 12px' }}
-                >
-                  Delete
                 </Button>
               </DataTableActions>
             </DataTableRow>
           ))}
         </DataTableBody>
 
-        <DataTableInfo slot="info" start={totalEntries ? 1 : 0} end={totalEntries} total={totalEntries} />
+        <DataTableInfo
+          slot="info"
+          start={totalEntries ? 1 : 0}
+          end={Math.min(pageSize, totalEntries)}
+          total={totalEntries}
+          template="Showing {start} to {end} of {total} team members"
+        />
         <DataTablePagination client slot="footer" ariaLabel="Users table pagination" />
       </DataTable>
     </div>
 
     <button id="user-details-drawer-trigger" type="button" hidden aria-hidden="true" tabindex="-1"></button>
-    <button id="delete-user-modal-trigger" type="button" hidden aria-hidden="true" tabindex="-1"></button>
 
     <Drawer
       class="user-details-drawer"
-      title="User details"
+      title="Team member details"
       triggerId="user-details-drawer-trigger"
-      closeText="Close user details"
+      closeText="Close team member details"
     >
-      <p class="user-details-intro">Review the selected user’s current account details.</p>
+      <p class="user-details-intro">Workspace access and project involvement for this team member.</p>
       <div class="user-details-fields">
         <Input
           id="drawer-user-id"
           name="drawer-user-id"
-          label="User ID"
+          label="Member ID"
           readonly={true}
           autocomplete="off"
           data-user-drawer-field="id"
@@ -563,21 +564,21 @@ const pageUsers = users
           data-user-drawer-field="role"
         />
         <Input
-          id="drawer-user-orders"
-          name="drawer-user-orders"
-          label="Orders"
+          id="drawer-user-projects"
+          name="drawer-user-projects"
+          label="Projects"
           readonly={true}
           autocomplete="off"
           inputmode="numeric"
-          data-user-drawer-field="orders"
+          data-user-drawer-field="projects"
         />
         <Input
-          id="drawer-user-last-login"
-          name="drawer-user-last-login"
-          label="Last login"
+          id="drawer-user-last-active"
+          name="drawer-user-last-active"
+          label="Last active"
           readonly={true}
           autocomplete="off"
-          data-user-drawer-field="last-login"
+          data-user-drawer-field="last-active"
         />
         <Input
           id="drawer-user-status"
@@ -589,86 +590,37 @@ const pageUsers = users
         />
       </div>
     </Drawer>
-
-    <Modal
-      class="delete-user-modal"
-      title="Delete user"
-      triggerId="delete-user-modal-trigger"
-      closeText="Close delete confirmation"
-    >
-      <p>
-        Are you sure you want to delete <strong data-user-delete-name>this entry</strong>?
-      </p>
-      <form class="delete-user-actions" method="dialog">
-        <Button htmlType="submit" variant="outlined" type="default" value="cancel">
-          Cancel
-        </Button>
-        <Button htmlType="submit" type="error" value="delete">
-          Delete
-        </Button>
-      </form>
-    </Modal>
   </div>
 </DefaultLayout>
 
 <script>
-  const setupUserDetailsDrawer = () => {
-    const drawerTrigger = document.querySelector<HTMLButtonElement>('#user-details-drawer-trigger')
-    const drawer = document.querySelector<HTMLDialogElement>('.user-details-drawer')
-    if (!drawerTrigger || !drawer) return
+  function setupUserDetails() {
+    const page = document.querySelector<HTMLElement>('.users-page')
+    const drawer = page?.querySelector<HTMLDialogElement>('.user-details-drawer')
+    const trigger = page?.querySelector<HTMLButtonElement>('#user-details-drawer-trigger')
+    if (!page || !drawer || !trigger || page.dataset.detailsInitialized) return
+    page.dataset.detailsInitialized = 'true'
 
-    const fields = drawer.querySelectorAll<HTMLInputElement>('[data-user-drawer-field]')
-
-    document.querySelectorAll<HTMLButtonElement>('[data-user-edit]').forEach((editButton) => {
-      if (editButton.dataset.userDrawerInitialized === 'true') return
-      editButton.dataset.userDrawerInitialized = 'true'
-
-      editButton.addEventListener('click', () => {
-        fields.forEach((field) => {
-          const fieldName = field.dataset.userDrawerField
-          if (!fieldName) return
-          field.value = editButton.getAttribute(`data-user-${fieldName}`) ?? ''
-        })
-
-        drawerTrigger.click()
+    let detailsButton: HTMLButtonElement | null = null
+    page.addEventListener('click', (event) => {
+      if (!(event.target instanceof Element)) return
+      const button = event.target.closest<HTMLButtonElement>('[data-user-details]')
+      if (!button) return
+      detailsButton = button
+      drawer.querySelectorAll<HTMLInputElement>('[data-user-drawer-field]').forEach((field) => {
+        field.value = button.getAttribute(`data-user-${field.dataset.userDrawerField}`) ?? ''
       })
+      trigger.click()
+    })
+
+    drawer.addEventListener('close', () => {
+      detailsButton?.focus()
+      detailsButton = null
     })
   }
 
-  const setupDeleteUserModal = () => {
-    const modalTrigger = document.querySelector<HTMLButtonElement>('#delete-user-modal-trigger')
-    const modal = document.querySelector<HTMLDialogElement>('.delete-user-modal')
-    const selectedUserName = modal?.querySelector<HTMLElement>('[data-user-delete-name]')
-    if (!modalTrigger || !modal || !selectedUserName) return
-
-    let deleteButtonToRestore: HTMLButtonElement | null = null
-
-    document.querySelectorAll<HTMLButtonElement>('[data-user-delete]').forEach((deleteButton) => {
-      if (deleteButton.dataset.userModalInitialized === 'true') return
-      deleteButton.dataset.userModalInitialized = 'true'
-
-      deleteButton.addEventListener('click', () => {
-        deleteButtonToRestore = deleteButton
-        selectedUserName.textContent = deleteButton.dataset.userName ?? 'this entry'
-        modalTrigger.click()
-      })
-    })
-
-    if (modal.dataset.userDeleteInitialized === 'true') return
-    modal.dataset.userDeleteInitialized = 'true'
-
-    modal.addEventListener('close', () => {
-      deleteButtonToRestore?.focus()
-      deleteButtonToRestore = null
-    })
-  }
-
-  setupUserDetailsDrawer()
-  setupDeleteUserModal()
-  document.addEventListener('astro:after-swap', () => {
-    setupUserDetailsDrawer()
-    setupDeleteUserModal()
-  })
+  setupUserDetails()
+  document.addEventListener('astro:page-load', setupUserDetails)
 </script>
 
 <style>
@@ -681,6 +633,10 @@ const pageUsers = users
     min-inline-size: 0;
   }
 
+  .demo-note {
+    font-size: var(--font-size--1);
+  }
+
   .user-details-intro {
     margin-block-end: var(--space-m);
     color: light-dark(var(--color-neutral-700), var(--color-neutral-300));
@@ -689,15 +645,6 @@ const pageUsers = users
   .user-details-fields {
     display: grid;
     gap: var(--space-s);
-  }
-
-  .delete-user-actions {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: var(--space-xs);
-    margin-block-start: var(--space-s);
-    inline-size: 100%;
   }
 
   :global(.user-details-drawer input[readonly]) {
