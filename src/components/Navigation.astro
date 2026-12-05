@@ -414,6 +414,15 @@ const allMenuItems = [...menuUpperItems, ...menuLowerItems]
       min-block-size: 100dvh;
     }
 
+    // Keep the sidebar at viewport height when all items fit, so it never stretches to the page height.
+    // Shorter viewports keep the full-height sidebar, since a scroll container would clip focus outlines.
+    @media (min-width: 768px) and (min-height: 46rem) {
+      position: sticky;
+      align-self: flex-start;
+      inset-block-start: 0;
+      block-size: 100dvh;
+    }
+
     @media (prefers-reduced-motion: no-preference) {
       transition: inline-size var(--animation-speed-fast) var(--cubic-bezier);
     }
@@ -424,6 +433,12 @@ const allMenuItems = [...menuUpperItems, ...menuLowerItems]
         margin-block-start: var(--space-xs);
         border-width: 1px;
         min-block-size: calc(100dvh - var(--space-around) / 2 - var(--space-xs));
+      }
+
+      @media (min-width: 768px) and (min-height: 46rem) {
+        inset-block-start: var(--space-xs);
+        block-size: calc(100dvh - var(--space-xs) * 2);
+        min-block-size: 0;
       }
     }
 
@@ -442,6 +457,13 @@ const allMenuItems = [...menuUpperItems, ...menuLowerItems]
             border-radius: 0;
             inline-size: calc(100% + var(--space-2xs) * 2);
           }
+        }
+
+        // Align the current page indicator with the sidebar edge, like the expanded highlight
+        a[aria-current='page']::after {
+          inset-inline-start: calc(var(--space-2xs) * -1);
+          border-start-start-radius: 0;
+          border-end-start-radius: 0;
         }
 
         .badge {
@@ -564,6 +586,8 @@ const allMenuItems = [...menuUpperItems, ...menuLowerItems]
     :global(.launcher-trigger .placeholder),
     :global(.launcher-trigger .shortcut) {
       display: none;
+      // Keep the text on its own layer, so the browser doesn't re-render the glyphs when the fade ends
+      will-change: opacity;
     }
 
     &:not(.is-expanded) {

@@ -78,3 +78,16 @@ footer a {
     text-decoration-color: currentColor;
   }
 }
+
+.data-table {
+  // DataTableSearch has its own clear button, so hide the native one Safari and Chrome add to search inputs
+  .data-table__search input::-webkit-search-cancel-button {
+    display: none;
+    appearance: none;
+  }
+
+  // The table only scrolls horizontally, so don't reserve space for a vertical scrollbar
+  .data-table__scroll[data-scrollable='true'] {
+    scrollbar-gutter: auto;
+  }
+}
