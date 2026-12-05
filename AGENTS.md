@@ -31,7 +31,7 @@ This project includes a simple demo authentication system via middleware:
   - Email: `admin@astro.demo`
   - Password: `Astronaut570`
 - **Auth Cookie**: `auth-token` (httpOnly, secure, 7-day expiry)
-- **Protected Routes**: `/`, `/users`, `/products`, `/messages`, `/media`, `/settings`
+- **Protected Routes**: `/`, `/users`, `/projects`, `/messages`, `/media`, `/settings`
 - **Public Routes**: `/login`, `/404`
 - **Logout**: Navigate to `/logout` to clear auth session
 
@@ -249,7 +249,7 @@ The `src/middleware.ts` file contains a simple authentication demo that:
 
 Protected routes are defined in `src/middleware.ts`:
 
-- Dashboard pages: `/`, `/users`, `/products`, `/messages`, `/media`, `/settings`
+- Dashboard pages: `/`, `/users`, `/projects`, `/messages`, `/media`, `/settings`
 - Public pages: `/login`, `/404`
 - Logout endpoint: `/logout`
 

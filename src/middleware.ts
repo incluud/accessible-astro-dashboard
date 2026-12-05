@@ -1,7 +1,7 @@
 import { defineMiddleware } from 'astro:middleware'
 
 // Define which routes require authentication
-const PROTECTED_ROUTES = ['/', '/users', '/products', '/messages', '/media', '/settings']
+const PROTECTED_ROUTES = ['/', '/users', '/projects', '/messages', '/media', '/settings']
 
 export const onRequest = defineMiddleware(async (context, next) => {
   const { url, cookies, redirect } = context

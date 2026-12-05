@@ -1,36 +1,19 @@
 ---
 import DefaultLayout from '@layouts/DefaultLayout.astro'
+import { getCollection } from 'astro:content'
 import { Badge, Button, Drawer, Heading, ToastProvider, Tooltip } from 'accessible-astro-components'
 
-const projects = [
-  {
-    id: 'community-website',
-    name: 'Community website',
-    description: 'A welcoming home for local events, resources, and community stories.',
-    status: 'In review',
-    owner: 'Kathryn Murphy',
-    milestone: 'Review the homepage with the community team',
-    nextStep: 'Gather feedback on the homepage before preparing the remaining page templates.',
-  },
-  {
-    id: 'design-system',
-    name: 'Design system',
-    description: 'Shared components and guidance for a more consistent, accessible experience.',
-    status: 'In progress',
-    owner: 'Courtney Henry',
-    milestone: 'Publish the form component guidelines',
-    nextStep: 'Document labels, validation, and keyboard interactions for the form components.',
-  },
-  {
-    id: 'customer-portal',
-    name: 'Customer portal',
-    description: 'One place for customers to follow requests and find the help they need.',
-    status: 'In progress',
-    owner: 'Floyd Miles',
-    milestone: 'Test the request submission flow',
-    nextStep: 'Walk through the prototype with the support team and capture usability feedback.',
-  },
-]
+const projects = (await getCollection('projects'))
+  .sort((a, b) => a.data.order - b.data.order)
+  .map(({ id, data }) => ({
+    id,
+    name: data.title,
+    description: data.description,
+    status: data.status,
+    owner: data.lead,
+    milestone: data.milestone,
+    nextStep: data.nextStep,
+  }))
 
 const tasks = [
   { id: 'homepage-feedback', title: 'Share homepage feedback', project: 'Community website' },
