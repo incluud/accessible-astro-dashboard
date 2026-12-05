@@ -4,6 +4,7 @@ import { Avatar, Link } from 'accessible-astro-components'
 import { LauncherTrigger } from 'accessible-astro-launcher'
 import { Icon } from 'astro-icon/components'
 import LauncherConfig from './LauncherConfig.astro'
+import { defaultUnreadCount } from '../data/notifications'
 
 interface Props {
   /**
@@ -48,6 +49,7 @@ const menuLowerItems = [
     label: 'Notifications',
     icon: 'lucide:bell',
     href: '/notifications',
+    badge: defaultUnreadCount,
   },
   {
     label: 'Settings',
@@ -126,6 +128,16 @@ const allMenuItems = [...menuUpperItems, ...menuLowerItems]
         <Link href={item.href} aria-current={isCurrentPage(item.href) ? 'page' : undefined}>
           <Icon aria-hidden="true" name={item.icon} size="1.5rem" />
           <span>{item.label}</span>
+          {item.badge !== undefined && (
+            <>
+              <b class="badge" aria-hidden="true" hidden={!item.badge} data-unread-badge>
+                {item.badge}
+              </b>
+              <span class="sr-only" data-unread-label>
+                {item.badge ? `, ${item.badge} unread` : ''}
+              </span>
+            </>
+          )}
         </Link>
       </li>
     ))}
@@ -134,6 +146,27 @@ const allMenuItems = [...menuUpperItems, ...menuLowerItems]
     </li>
   </ul>
 </nav>
+
+<script>
+  import { countUnread, getUnreadState } from '../data/notifications'
+
+  const renderUnreadBadge = (count = countUnread(getUnreadState())) => {
+    const badge = document.querySelector<HTMLElement>('[data-unread-badge]')
+    const label = document.querySelector<HTMLElement>('[data-unread-label]')
+    if (!badge || !label) return
+
+    badge.textContent = String(count)
+    badge.hidden = count === 0
+    label.textContent = count ? `, ${count} unread` : ''
+  }
+
+  renderUnreadBadge()
+  // Update before the new page paints, so the server-rendered default count never flashes
+  document.addEventListener('astro:after-swap', () => renderUnreadBadge())
+  document.addEventListener('notifications:change', (event) =>
+    renderUnreadBadge((event as CustomEvent<{ unread: number }>).detail.unread),
+  )
+</script>
 
 <script>
   const mobileQuery = window.matchMedia('(min-width: 768px)')
@@ -247,6 +280,8 @@ const allMenuItems = [...menuUpperItems, ...menuLowerItems]
     --launcher-border: light-dark(var(--color-neutral-600), var(--color-neutral-500));
     --launcher-highlight-border: light-dark(var(--color-secondary-500), var(--color-secondary-100));
     --launcher-text-muted: var(--foreground-color);
+    --badge-bg: light-dark(var(--color-primary-500), var(--color-primary-200));
+    --badge-color: light-dark(var(--color-neutral-100), var(--color-neutral-900));
   }
 
   :global(.high-contrast) {
@@ -334,6 +369,11 @@ const allMenuItems = [...menuUpperItems, ...menuLowerItems]
             border-radius: 0;
           }
         }
+
+        .badge {
+          position: static;
+          margin-inline-start: auto;
+        }
       }
     }
 
@@ -404,6 +444,11 @@ const allMenuItems = [...menuUpperItems, ...menuLowerItems]
           }
         }
 
+        .badge {
+          position: static;
+          margin-inline-start: auto;
+        }
+
         :global(.logo p),
         :global(.avatar .content p) {
           opacity: 1;
@@ -466,6 +511,29 @@ const allMenuItems = [...menuUpperItems, ...menuLowerItems]
 
       @media (prefers-reduced-motion: no-preference) {
         transition: opacity var(--animation-speed-fast) var(--cubic-bezier);
+      }
+    }
+
+    .badge {
+      display: grid;
+      position: absolute;
+      place-items: center;
+      inset-block-start: 2px;
+      inset-inline-start: calc(50% + 2px);
+      border: 2px solid var(--navigation-bg);
+      border-radius: var(--radius-h);
+      background-color: var(--badge-bg);
+      padding-inline: 0.3em;
+      min-inline-size: 1.4rem;
+      block-size: 1.4rem;
+      color: var(--badge-color);
+      font-weight: 700;
+      font-size: 0.75rem;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+
+      &[hidden] {
+        display: none;
       }
     }
 
