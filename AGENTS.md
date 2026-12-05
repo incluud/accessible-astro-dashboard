@@ -115,8 +115,11 @@ npm link accessible-astro-components
   - `@content` → `./src/content`
   - `@pages` → `./src/pages`
   - `@public` → `./public`
+  - `@post-images` → `./public/posts`
+  - `@project-images` → `./public/projects`
+  - `@utils` → `./src/utils`
 
-The list above reflects Vite aliases in `astro.config.mjs`. `tsconfig.json` also declares `@utils/*`; it currently has no matching explicit Vite alias.
+The list above reflects Vite aliases in `astro.config.mjs`. `tsconfig.json` declares paths for `@components/*`, `@layouts/*`, `@assets/*`, and `@utils/*`, matching the Starter's shared TypeScript aliases.
 
 ### Formatting
 
