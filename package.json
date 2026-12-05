@@ -44,17 +44,17 @@
     "@astrojs/mdx": "^8.1.6",
     "@astrojs/netlify": "^8.2.14",
     "@eslint/js": "^10.0.1",
-    "@iconify-json/lucide": "^1.2.79",
-    "@typescript-eslint/eslint-plugin": "^8.72.2",
-    "@typescript-eslint/parser": "^8.72.2",
-    "astro": "^7.4.12",
+    "@iconify-json/lucide": "^1.2.164",
+    "@typescript-eslint/eslint-plugin": "^8.74.0",
+    "@typescript-eslint/parser": "^8.74.0",
+    "astro": "^7.4.14",
     "astro-eslint-parser": "^3.2.0",
     "astro-icon": "^1.2.0",
-    "eslint": "^10.15.0",
-    "eslint-plugin-astro": "^3.2.1",
-    "eslint-plugin-jsx-a11y-x": "^0.2.0",
-    "globals": "^17.14.0",
-    "prettier": "^3.10.1",
+    "eslint": "^10.16.0",
+    "eslint-plugin-astro": "^3.2.3",
+    "eslint-plugin-jsx-a11y-x": "^0.2.1",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2",
     "prettier-plugin-astro": "^1.1.2",
     "prettier-plugin-css-order": "^2.2.0",
     "prettier-plugin-tailwindcss": "^0.8.1",
@@ -64,7 +64,7 @@
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",
-    "accessible-astro-components": "^5.8.0",
-    "accessible-astro-launcher": "^2.0.0"
+    "accessible-astro-components": "^5.9.0",
+    "accessible-astro-launcher": "^2.0.1"
   }
 }
