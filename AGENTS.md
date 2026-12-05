@@ -124,6 +124,12 @@ The accessibility scan discovers `.astro` page routes. `/login` and `/404` are p
 
 The scan exercises development SSR, not the built Netlify functions. Keep `npm run build` as a separate production build check. Automated axe results do not establish WCAG conformance or replace manual keyboard and screen-reader testing.
 
+### Continuous Integration
+
+`.github/workflows/ci.yml` runs on pull requests, pushes to `main`, and manual dispatch. It uses `.nvmrc`, npm caching, `npm ci`, and the repository's formatting, lint, type, dependency, build, and authenticated SSR accessibility checks. Chromium and its Linux dependencies are installed before the scan.
+
+The workflow has read-only repository permissions, cancels superseded runs for the same ref, and limits the job to 20 minutes. The accessibility script manages its own local server and demo login; no deployment or authentication secrets are required.
+
 ## Code Style Guidelines
 
 ### TypeScript

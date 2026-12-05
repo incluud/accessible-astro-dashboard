@@ -75,6 +75,8 @@ The scan starts and stops its own local Astro development server to exercise SSR
 
 This checks development SSR behavior. Run `npm run build` separately to verify the Netlify production build; the scan does not run Netlify functions.
 
+GitHub Actions runs these checks on pull requests, pushes to `main`, and manual dispatch. The CI workflow uses the pinned Node version, a clean npm install, formatting, linting, type and dependency checks, the Netlify build, and the authenticated SSR accessibility scan with Chromium.
+
 ## Demo authentication
 
 Open `/login` after starting the development server and use:
