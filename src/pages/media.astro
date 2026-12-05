@@ -55,7 +55,7 @@ const images = [...photos, ...[photos[1], photos[2], photos[0]].map((photo) => (
     <!-- Preserve list semantics in Safari when CSS removes the list markers. -->
     {/* eslint-disable-next-line astro/jsx-a11y/no-redundant-roles */}
     <ul class="media-gallery" role="list" aria-label="Space photography">
-      {images.map(({ id, title, image, credit, photographer, source }) => (
+      {images.map(({ id, title, image }) => (
         <li class="media-item">
           <button type="button" id={`preview-${id}`} class="preview-trigger" aria-haspopup="dialog">
             <Image
@@ -70,9 +70,6 @@ const images = [...photos, ...[photos[1], photos[2], photos[0]].map((photo) => (
               Preview image<span class="sr-only">: {title}</span>
             </span>
           </button>
-          <p class="photo-credit">
-            Photo by <a href={photographer}>{credit}</a> on <a href={source}>Unsplash</a>
-          </p>
         </li>
       ))}
     </ul>
@@ -176,10 +173,6 @@ const images = [...photos, ...[photos[1], photos[2], photos[0]].map((photo) => (
     .preview-label {
       opacity: 1;
     }
-  }
-
-  .media-item .photo-credit {
-    margin-block-start: var(--space-xs);
   }
 
   .photo-credit,
