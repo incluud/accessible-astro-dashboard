@@ -1,0 +1,191 @@
+---
+import DefaultLayout from '@layouts/DefaultLayout.astro'
+import { Image } from 'astro:assets'
+import { Button, Heading, Modal } from 'accessible-astro-components'
+import earth from '@assets/images/media/earth-from-space.avif'
+import nebula from '@assets/images/media/nebula.avif'
+import ic443 from '@assets/images/media/ic-443.avif'
+
+const images = [
+  {
+    id: 'earth',
+    title: 'Earth from space',
+    image: earth,
+    alt: 'Blue and white Earth partly in shadow, with swirling clouds against the blackness of space.',
+    description: 'Earth photographed by astronaut Reid Wiseman through an Orion spacecraft window during Artemis II.',
+    credit: 'NASA',
+    photographer: 'https://unsplash.com/@nasa',
+    source: 'https://unsplash.com/photos/view-of-earth-from-space-with-clouds-ErjNGXc9mqA',
+  },
+  {
+    id: 'nebula',
+    title: 'Nebula',
+    image: nebula,
+    alt: 'A glowing blue bubble surrounded by wisps of orange gas and scattered bright stars.',
+    description: 'Blue and orange clouds form a vivid study of colour and light in deep space.',
+    credit: 'NASA',
+    photographer: 'https://unsplash.com/@nasa',
+    source: 'https://unsplash.com/photos/nebula-rTZW4f02zY8',
+  },
+  {
+    id: 'ic-443',
+    title: 'IC 443',
+    image: ic443,
+    alt: 'Golden filaments form a rounded cloud above blue and grey wisps in a dense field of stars.',
+    description: 'An intricate network of golden filaments and blue clouds in IC 443.',
+    credit: 'arnaud girault',
+    photographer: 'https://unsplash.com/@arnaudastro',
+    source: 'https://unsplash.com/photos/a-beautiful-nebula-displays-its-cosmic-dust-BVDpC8gBHtY',
+  },
+]
+---
+
+<DefaultLayout title="Media | Northstar Studio">
+  <div class="media-page px-4 py-8">
+    <header>
+      <Heading level="h1" size="h4">
+        Media
+      </Heading>
+      <p class="mt-2">Space photography for Northstar Studio's next creative adventure.</p>
+    </header>
+
+    <!-- Preserve list semantics in Safari when CSS removes the list markers. -->
+    {/* eslint-disable-next-line astro/jsx-a11y/no-redundant-roles */}
+    <ul class="media-gallery" role="list" aria-label="Space photography">
+      {images.map(({ id, title, image, alt, credit, photographer, source }) => (
+        <li class="media-item">
+          <Image
+            class="gallery-image"
+            src={image}
+            alt={alt}
+            widths={[360, 640, 800]}
+            sizes="(min-width: 75rem) 24rem, (min-width: 48rem) 40vw, 100vw"
+            format="webp"
+          />
+          <div class="media-details">
+            <Heading level="h2" size="h5">
+              {title}
+            </Heading>
+            <p class="photo-credit">
+              Photo by <a href={photographer}>{credit}</a> on <a href={source}>Unsplash</a>
+            </p>
+            <Button
+              id={`preview-${id}`}
+              variant="outlined"
+              size="sm"
+              ariaLabel={`Preview image: ${title}`}
+              aria-haspopup="dialog"
+            >
+              Preview image
+            </Button>
+          </div>
+        </li>
+      ))}
+    </ul>
+
+    <p class="license-note">
+      These sample images are free to use under the <a href="https://unsplash.com/license">Unsplash License</a>.
+    </p>
+
+    {images.map(({ id, title, image, alt, description, credit, photographer, source }) => (
+      <Modal class="media-preview" title={title} triggerId={`preview-${id}`} closeText={`Close ${title} preview`}>
+        <figure class="preview-figure">
+          <Image
+            class="preview-image"
+            src={image}
+            alt={alt}
+            widths={[480, 800, image.width]}
+            sizes="(max-width: 48rem) 85vw, 50rem"
+            format="webp"
+          />
+          <figcaption>
+            <p>{description}</p>
+            <p class="photo-credit">
+              Photo by <a href={photographer}>{credit}</a> on <a href={source}>Unsplash</a>
+            </p>
+          </figcaption>
+        </figure>
+      </Modal>
+    ))}
+  </div>
+</DefaultLayout>
+
+<style>
+  .media-page {
+    --link-color: light-dark(var(--color-primary-500), var(--color-secondary-100));
+    --link-hover-color: light-dark(var(--color-primary-500), var(--color-secondary-200));
+
+    inline-size: 100%;
+    max-inline-size: 80rem;
+  }
+
+  :global(main:has(> .media-page)) {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+  }
+
+  .media-gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: var(--space-l);
+    margin-block-start: var(--space-l);
+    padding: 0;
+    list-style: none;
+  }
+
+  .media-item {
+    min-inline-size: 0;
+  }
+
+  .gallery-image {
+    display: block;
+    border-radius: var(--radius-l);
+    aspect-ratio: 4 / 3;
+    inline-size: 100%;
+    object-fit: cover;
+  }
+
+  .media-details {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-xs);
+    padding-block-start: var(--space-s);
+  }
+
+  .photo-credit,
+  .license-note {
+    font-size: var(--font-size--1);
+  }
+
+  .license-note {
+    margin-block-start: var(--space-l);
+  }
+
+  .media-page :global(.media-preview) {
+    inline-size: min(56rem, calc(100% - 2rem));
+  }
+
+  .media-page :global(.media-preview .modal-content > h3) {
+    padding-inline-end: var(--space-xl);
+  }
+
+  .preview-figure {
+    display: grid;
+    gap: var(--space-s);
+    inline-size: 100%;
+  }
+
+  .preview-image {
+    display: block;
+    margin-inline: auto;
+    inline-size: 100%;
+    max-inline-size: 100%;
+    block-size: auto;
+    max-block-size: 55svh;
+    object-fit: contain;
+  }
+
+  figcaption .photo-credit {
+    margin-block-start: var(--space-xs);
+  }
+</style>
