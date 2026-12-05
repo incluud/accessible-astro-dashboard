@@ -1,10 +1,11 @@
 ---
-import { Button, Form, Heading, Input, Link, Notification } from 'accessible-astro-components'
+import { Button, Form, Heading, Input, Notification } from 'accessible-astro-components'
 import { Icon } from 'astro-icon/components'
 
 // Check for error parameter from middleware
 const url = new URL(Astro.request.url)
 const error = url.searchParams.get('error')
+const errorProps = error ? { 'aria-invalid': 'true', 'aria-describedby': 'login-error' } : {}
 ---
 
 <div class="flex flex-col gap-8">
@@ -14,8 +15,8 @@ const error = url.searchParams.get('error')
     </Heading>
     <Form method="post" action="/login">
       {error && (
-        <Notification type="warning">
-          <Icon name="lucide:frown" />
+        <Notification id="login-error" type="warning" role="alert">
+          <Icon aria-hidden="true" name="lucide:frown" />
           <p>
             {error === 'invalid'
               ? 'Incorrect email and password combination. Please try again.'
@@ -23,13 +24,19 @@ const error = url.searchParams.get('error')
           </p>
         </Notification>
       )}
-      <Input name="email" label="Email" type="email" value="admin@astro.demo" />
-      <Input name="password" label="Password" type="password" value="Astronaut570" />
-      <div class="flex items-center justify-between">
+      <Input name="email" label="Email" type="email" autocomplete="username" value="admin@astro.demo" {...errorProps} />
+      <Input
+        name="password"
+        label="Password"
+        type="password"
+        autocomplete="current-password"
+        value="Astronaut570"
+        {...errorProps}
+      />
+      <div>
         <Button htmlType="submit" type="secondary">
           Sign in
         </Button>
-        <Link href="#">Forgot password?</Link>
       </div>
     </Form>
   </div>
