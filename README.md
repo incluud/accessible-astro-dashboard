@@ -1,6 +1,6 @@
 # Accessible Astro Dashboard
 
-<img width="1200" height="627" alt="Accessible Astro Dashboard preview" src="https://github.com/user-attachments/assets/fa1a8b50-3aab-4bd3-8f50-1d43586fbd84" />
+<img width="1200" height="627" alt="Accessible Astro Dashboard preview" src="https://github.com/user-attachments/assets/898a81bd-3ba9-4c99-8a92-5660b1688a02" /><br>
 
 [![Built with Astro](https://astro.badg.es/v2/built-with-astro/small.svg)](https://astro.build)
 
