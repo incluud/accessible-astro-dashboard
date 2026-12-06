@@ -71,19 +71,25 @@ $breakpoints: (
 /// @example scss
 ///   @include breakpoint-max('l') { ... }
 @mixin breakpoint-max($breakpoint) {
-  @include breakpoint($breakpoint, 'max');
+  @include breakpoint($breakpoint, 'max') {
+    @content;
+  }
 }
 
 /// Min-width only (explicit naming for clarity)
 /// @example scss
 ///   @include breakpoint-min('m') { ... }
 @mixin breakpoint-min($breakpoint) {
-  @include breakpoint($breakpoint, 'min');
+  @include breakpoint($breakpoint, 'min') {
+    @content;
+  }
 }
 
 /// Between two breakpoints (explicit naming for clarity)
 /// @example scss
 ///   @include breakpoint-between('m', 'xl') { ... }
 @mixin breakpoint-between($from, $to) {
-  @include breakpoint($from, $to);
+  @include breakpoint($from, $to) {
+    @content;
+  }
 }
