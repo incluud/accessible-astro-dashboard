@@ -1,12 +1,12 @@
 ---
 import DefaultLayout from '@layouts/DefaultLayout.astro'
 import { Image } from 'astro:assets'
-import { Button, Heading, Modal } from 'accessible-astro-components'
+import { Heading, Modal } from 'accessible-astro-components'
 import earth from '@assets/images/media/earth-from-space.avif'
 import nebula from '@assets/images/media/nebula.avif'
 import ic443 from '@assets/images/media/ic-443.avif'
 
-const images = [
+const photos = [
   {
     id: 'earth',
     title: 'Earth from space',
@@ -38,6 +38,9 @@ const images = [
     source: 'https://unsplash.com/photos/a-beautiful-nebula-displays-its-cosmic-dust-BVDpC8gBHtY',
   },
 ]
+
+// Repeat the photos in a different order to fill a second gallery row
+const images = [...photos, ...[photos[1], photos[2], photos[0]].map((photo) => ({ ...photo, id: `${photo.id}-2` }))]
 ---
 
 <DefaultLayout title="Media | Northstar Studio">
@@ -52,33 +55,21 @@ const images = [
     <!-- Preserve list semantics in Safari when CSS removes the list markers. -->
     {/* eslint-disable-next-line astro/jsx-a11y/no-redundant-roles */}
     <ul class="media-gallery" role="list" aria-label="Space photography">
-      {images.map(({ id, title, image, alt, credit, photographer, source }) => (
+      {images.map(({ id, title, image }) => (
         <li class="media-item">
-          <Image
-            class="gallery-image"
-            src={image}
-            alt={alt}
-            widths={[360, 640, 800]}
-            sizes="(min-width: 75rem) 24rem, (min-width: 48rem) 40vw, 100vw"
-            format="webp"
-          />
-          <div class="media-details">
-            <Heading level="h2" size="h5">
-              {title}
-            </Heading>
-            <p class="photo-credit">
-              Photo by <a href={photographer}>{credit}</a> on <a href={source}>Unsplash</a>
-            </p>
-            <Button
-              id={`preview-${id}`}
-              variant="outlined"
-              size="sm"
-              ariaLabel={`Preview image: ${title}`}
-              aria-haspopup="dialog"
-            >
-              Preview image
-            </Button>
-          </div>
+          <button type="button" id={`preview-${id}`} class="preview-trigger" aria-haspopup="dialog">
+            <Image
+              class="gallery-image"
+              src={image}
+              alt=""
+              widths={[360, 640, 800]}
+              sizes="(min-width: 75rem) 24rem, (min-width: 48rem) 40vw, 100vw"
+              format="webp"
+            />
+            <span class="preview-label">
+              Preview image<span class="sr-only">: {title}</span>
+            </span>
+          </button>
         </li>
       ))}
     </ul>
@@ -137,19 +128,51 @@ const images = [
     min-inline-size: 0;
   }
 
+  .preview-trigger {
+    display: grid;
+    position: relative;
+    place-items: center;
+    cursor: zoom-in;
+    border-radius: var(--radius-l);
+    inline-size: 100%;
+  }
+
+  .preview-trigger > * {
+    grid-area: 1 / 1;
+  }
+
   .gallery-image {
     display: block;
-    border-radius: var(--radius-l);
+    border-radius: inherit;
     aspect-ratio: 4 / 3;
     inline-size: 100%;
     object-fit: cover;
   }
 
-  .media-details {
-    display: grid;
-    justify-items: start;
-    gap: var(--space-xs);
-    padding-block-start: var(--space-s);
+  .preview-label {
+    opacity: 0;
+    border: 1px solid var(--color-neutral-100);
+    border-radius: var(--radius-s);
+    background-color: rgb(0 0 0 / 0.8);
+    padding: var(--space-2xs) var(--space-s);
+    color: var(--color-neutral-100);
+    font-weight: 700;
+    font-size: var(--font-size--1);
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: opacity var(--animation-speed-fast) var(--cubic-bezier);
+    }
+  }
+
+  .preview-trigger:where(:hover, :focus-visible) .preview-label {
+    opacity: 1;
+  }
+
+  /* Touch screens can't hover, so always show what the image does */
+  @media (hover: none) {
+    .preview-label {
+      opacity: 1;
+    }
   }
 
   .photo-credit,
