@@ -2,11 +2,7 @@
   color-scheme: light;
   interpolate-size: allow-keywords;
 
-  // brand colors (change these to your own brand colors)
-  --brand-primary: #d648ff;
-  --brand-secondary: #00d1b7;
-  --brand-neutral: #b9bec4;
-  --brand-outline: #ff4500;
+  // Brand colors are supplied by theme.config.ts through DefaultLayout.
 
   // pallet brand
   --color-primary-100: oklch(from var(--brand-primary) 90% c h);

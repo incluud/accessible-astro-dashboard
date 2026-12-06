@@ -4,6 +4,7 @@ import { Avatar, Link } from 'accessible-astro-components'
 import { LauncherTrigger } from 'accessible-astro-launcher'
 import { Icon } from 'astro-icon/components'
 import LauncherConfig from './LauncherConfig.astro'
+import themeConfig from '@theme-config'
 import { defaultUnreadCount } from '../data/notifications'
 
 interface Props {
@@ -16,52 +17,11 @@ interface Props {
 
 const { isFloating = false } = Astro.props
 
-const menuUpperItems = [
-  {
-    label: 'Home',
-    icon: 'lucide:house',
-    href: '/',
-  },
-  {
-    label: 'Users',
-    icon: 'lucide:users',
-    href: '/users',
-  },
-  {
-    label: 'Projects',
-    icon: 'lucide:folder-tree',
-    href: '/projects',
-  },
-  {
-    label: 'Messages',
-    icon: 'lucide:mail',
-    href: '/messages',
-  },
-  {
-    label: 'Media',
-    icon: 'lucide:image',
-    href: '/media',
-  },
-]
-
-const menuLowerItems = [
-  {
-    label: 'Notifications',
-    icon: 'lucide:bell',
-    href: '/notifications',
-    badge: defaultUnreadCount,
-  },
-  {
-    label: 'Settings',
-    icon: 'lucide:settings',
-    href: '/settings',
-  },
-  {
-    label: 'Logout',
-    icon: 'lucide:log-out',
-    href: '/logout',
-  },
-]
+const menuUpperItems = themeConfig.navigation.items
+const menuLowerItems = themeConfig.navigation.secondaryItems.map((item) => ({
+  ...item,
+  badge: item.showUnreadCount ? defaultUnreadCount : undefined,
+}))
 
 const pathname = Astro.url.pathname.replace(/\/$/, '') || '/'
 
@@ -72,11 +32,9 @@ const user = {
   name: 'Mark Teekman',
   role: 'Admin',
 }
-
-const allMenuItems = [...menuUpperItems, ...menuLowerItems]
 ---
 
-<LauncherConfig navigationItems={allMenuItems} />
+<LauncherConfig />
 
 <header class="mobile-menu space-between flex items-center gap-2 px-4 py-2 md:hidden">
   <Logo />
@@ -104,7 +62,7 @@ const allMenuItems = [...menuUpperItems, ...menuLowerItems]
       <Logo />
     </li>
     <li class="search">
-      <LauncherTrigger launcherId="dashboard-launcher" placeholder="Open launcher" />
+      <LauncherTrigger launcherId={`${themeConfig.id}-launcher`} placeholder="Open launcher" />
     </li>
     <li class="toggle">
       <button type="button">

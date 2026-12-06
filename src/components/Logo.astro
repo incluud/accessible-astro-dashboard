@@ -1,6 +1,6 @@
 ---
 import { Image } from 'astro:assets'
-import logo from '@assets/img/logo.svg'
+import themeConfig from '@theme-config'
 
 /**
  * Logo Component
@@ -25,11 +25,13 @@ interface Props {
   description?: string
 }
 
-const { loading = 'eager', title = 'Accessible Astro', description = 'Dashboard theme for Astro' }: Props = Astro.props
+const { loading = 'eager', title = themeConfig.name, description = themeConfig.tagline ?? '' }: Props = Astro.props
 ---
 
 <div class="logo flex items-center gap-3">
-  <Image src={logo} alt="" aria-hidden="true" width="46" height="46" loading={loading} />
+  {themeConfig.logo && (
+    <Image src={themeConfig.logo} alt="" aria-hidden="true" width="46" height="46" loading={loading} />
+  )}
   <p class="flex flex-col">
     <span class="text-base font-bold">{title}</span>
     <span class="text-sm">{description}</span>

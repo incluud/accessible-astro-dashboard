@@ -1,4 +1,7 @@
 ---
+import type { ImageMetadata } from 'astro'
+import themeConfig from '@theme-config'
+
 /**
  * SiteMeta Component
  *
@@ -20,31 +23,34 @@ interface Props {
   /**
    * The image path for social sharing
    */
-  image: string
+  image: ImageMetadata | string | null
   /**
    * The author of the page
    */
   author?: string
 }
 
-const { title, description, url, image, author = 'Incluud' } = Astro.props
+const { title, description, url, image, author = themeConfig.seo.author ?? '' } = Astro.props
 
-const subtitle = 'Accessible Astro Dashboard'
+const subtitle = themeConfig.seo.subtitle ?? themeConfig.seo.title
+const pageTitle = subtitle && title !== subtitle ? `${title} - ${subtitle}` : title
+const imagePath = typeof image === 'string' ? image : image?.src
+const imageUrl = imagePath ? new URL(imagePath, Astro.site ?? Astro.url).href : null
 ---
 
 <!-- general meta -->
-<meta name="title" content={`${title} - ${subtitle}`} />
+<meta name="title" content={pageTitle} />
 <meta name="description" content={description} />
 <meta name="author" content={author} />
 
 <!-- open graph -->
-<meta property="og:title" content={`${title} - ${subtitle}`} />
+<meta property="og:title" content={pageTitle} />
 <meta property="og:description" content={description} />
 <meta property="og:type" content="website" />
 <meta property="og:url" content={url} />
-<meta property="og:image" content={`${Astro.site}${image}`} />
+{imageUrl && <meta property="og:image" content={imageUrl} />}
 
 <!-- twitter card -->
 
 <!-- page title -->
-<title>{title} - {subtitle}</title>
+<title>{pageTitle}</title>

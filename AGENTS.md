@@ -151,8 +151,9 @@ The workflow requires `contents: write` for release and tag operations and cance
   - `@post-images` → `./public/posts`
   - `@project-images` → `./public/projects`
   - `@utils` → `./src/utils`
+  - `@theme-config` → `./theme.config.ts`
 
-The list above reflects Vite aliases in `astro.config.mjs`. `tsconfig.json` declares paths for `@components/*`, `@layouts/*`, `@assets/*`, and `@utils/*`, matching the Starter's shared TypeScript aliases.
+The list above reflects Vite aliases in `astro.config.mjs`. `tsconfig.json` declares paths for `@components/*`, `@layouts/*`, `@assets/*`, `@utils/*`, and `@theme-config`, matching the Starter's shared TypeScript aliases.
 
 ### Formatting
 
@@ -172,12 +173,24 @@ The list above reflects Vite aliases in `astro.config.mjs`. `tsconfig.json` decl
 
 ### Styling
 
+- **Theme Configuration**: `theme.config.ts` owns brand colors; `DefaultLayout.astro` exposes them as CSS custom properties
 - **Tailwind CSS v4** with Vite plugin
 - **SCSS** with custom utilities in `src/assets/scss/`
 - **Modern OKLCH** color system with palettes derived from brand colors
 - Use logical properties (e.g., `inline-start` instead of `left`)
 - Custom properties for theming
 - **Atkinson Hyperlegible** font for improved readability
+
+### Central Theme Configuration
+
+- `theme.config.ts` uses the typed `defineThemeConfig()` helper in `src/utils/defineThemeConfig.ts`, following the Starter pattern.
+- Branding (`name`, `tagline`, optional `logo`) is rendered by `Logo.astro`.
+- `seo` supplies layout defaults; page props still override them. `SiteMeta.astro` resolves imported or URL-based social images and uses the configured title or optional subtitle as the title suffix.
+- `colors` supplies primary, secondary, neutral, and outline colors. Keep palette calculations in SCSS; edit brand values in the config.
+- Navigation is flat for this Dashboard: `items` and `secondaryItems` feed the sidebar and launcher in the same order. Keep notification counts in the notification data/state code; `showUnreadCount` opts the secondary notifications link into its badge.
+- `excludeFromLauncher` hides a link only in the launcher. Preference flags control launcher switch visibility, not the underlying system preference controllers.
+- `id` must produce a unique launcher ID; the launcher and trigger both derive `${id}-launcher` from it.
+- This config does not define access control. Update `src/middleware.ts` separately when changing protected routes.
 
 ### Image Assets
 
@@ -233,9 +246,13 @@ src/
 │   └── scss/            # SCSS utility classes
 ├── styles/
 │   └── tailwind.css     # Global Tailwind styles
+├── utils/
+│   └── defineThemeConfig.ts  # Typed theme configuration helper
 ├── middleware.ts        # Auth middleware (DEMO ONLY - see Security section)
 ├── content.config.ts    # Content collections config
 └── env.d.ts             # Type definitions
+
+theme.config.ts         # Branding, SEO, colors, navigation, and launcher controls
 
 public/                  # Static assets (served as-is)
 ├── fonts/               # Atkinson Hyperlegible web fonts

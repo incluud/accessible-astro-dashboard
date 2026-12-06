@@ -30,6 +30,7 @@ const viteConfig = {
       '@post-images': fileURLToPath(new URL('./public/posts', import.meta.url)),
       '@project-images': fileURLToPath(new URL('./public/projects', import.meta.url)),
       '@utils': fileURLToPath(new URL('./src/utils', import.meta.url)),
+      '@theme-config': fileURLToPath(new URL('./theme.config.ts', import.meta.url)),
     },
   },
 }

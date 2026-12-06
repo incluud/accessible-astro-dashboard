@@ -61,6 +61,19 @@ The Netlify SSR adapter does not support `astro preview` (`npm run preview`). Us
 
 Use Astro's `<Image>` or `<Picture>` components with imported images from `src/assets/images/` for page content. Files in `public/` are copied as-is; optimize static public images before committing them. The supplied public PNGs are already optimized.
 
+## Theme configuration
+
+Edit `theme.config.ts` to customize the Dashboard:
+
+- `name`, `tagline`, and `logo` control the visible branding. Set `logo` to `null` for text-only branding.
+- `seo` supplies default titles, descriptions, author, and social image. Images can be imported Astro assets or URL strings; individual pages can still override layout metadata.
+- `colors` supplies the four brand colors used by the existing OKLCH palettes.
+- `navigation.items` and `navigation.secondaryItems` supply the sidebar and launcher links. Use `excludeFromLauncher` to keep a link out of the launcher, and `showUnreadCount` on the secondary notifications link to display its live unread badge.
+- `navigation.darkmode`, `highContrast`, and `reducedMotion` control which launcher preference switches are shown. System preference controllers remain active.
+- `id` is the prefix shared by the launcher and its trigger.
+
+The config is typed through `src/utils/defineThemeConfig.ts`. It configures presentation; protected routes and demo authentication remain in `src/middleware.ts`.
+
 ## Quality checks
 
 Contributor tooling lives in the private `packages/qa` npm workspace. Install dependencies from the repository root with `npm ci`.

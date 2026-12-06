@@ -5,13 +5,23 @@ import SiteMeta from '@components/SiteMeta.astro'
 import Navigation from '@components/Navigation.astro'
 import { DarkMode, HighContrast, ReducedMotion, SkipLink, ToastProvider } from 'accessible-astro-components'
 import { ClientRouter } from 'astro:transitions'
+import type { ImageMetadata } from 'astro'
+import themeConfig from '@theme-config'
+
+interface Props {
+  title?: string
+  description?: string
+  url?: string
+  image?: ImageMetadata | string | null
+  author?: string
+}
 
 const {
-  title = 'Accessible Astro Dashboard',
-  description = 'An accessible dashboard theme for Astro with a login page, data tables, drawers, toasts and a launcher, built on WCAG 2.2 AA.',
-  url = Astro.site,
-  image = 'social-preview-image.png',
-  author = 'Incluud',
+  title = themeConfig.seo.title,
+  description = themeConfig.seo.description ?? '',
+  url = Astro.url.href,
+  image = themeConfig.seo.image ?? null,
+  author = themeConfig.seo.author ?? '',
 } = Astro.props
 
 const isLoginPage = Astro.url.pathname === '/login'
@@ -24,6 +34,22 @@ const isLoginPage = Astro.url.pathname === '/login'
 
     <!-- favicon -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <style
+      define:vars={{
+        brandPrimary: themeConfig.colors.primary,
+        brandSecondary: themeConfig.colors.secondary,
+        brandNeutral: themeConfig.colors.neutral,
+        brandOutline: themeConfig.colors.outline,
+      }}
+    >
+      :global(:root) {
+        --brand-primary: var(--brandPrimary);
+        --brand-secondary: var(--brandSecondary);
+        --brand-neutral: var(--brandNeutral);
+        --brand-outline: var(--brandOutline);
+      }
+    </style>
 
     <SiteMeta title={title} description={description} url={url} image={image} author={author} />
 
