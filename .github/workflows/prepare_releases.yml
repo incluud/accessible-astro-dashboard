@@ -35,7 +35,6 @@ jobs:
 
       - name: Remove previous latest tag
         uses: actions/github-script@v7
-        continue-on-error: true
         with:
           script: |
             try {
