@@ -44,20 +44,20 @@ Use Node.js 24.22.3 or newer and npm 11.17.0 or newer. If you use nvm, run `nvm 
 
 Clone this theme locally and run any of the following commands in your terminal:
 
-| Command                 | Action                                      |
-| :---------------------- | :------------------------------------------ |
-| `npm install`           | Installs dependencies                       |
-| `npm run dev`           | Starts local dev server at `localhost:4321` |
-| `npm run build`         | Build your production site to `./dist/`     |
-| `npx netlify-cli serve` | Build and preview Netlify output locally    |
-| `npm run lint`          | Check source code and accessibility rules   |
-| `npm run check`         | Check Astro and TypeScript diagnostics      |
-| `npm run test:deps`     | Check for unused direct dependencies        |
-| `npm run test:a11y`     | Scan SSR pages and verify demo auth         |
-| `npm run format`        | Format the project                          |
-| `npm run format:check`  | Check formatting without changing files     |
+| Command                | Action                                      |
+| :--------------------- | :------------------------------------------ |
+| `npm install`          | Installs dependencies                       |
+| `npm run dev`          | Starts local dev server at `localhost:4321` |
+| `npm run build`        | Build your production site to `./dist/`     |
+| `npm run preview`      | Build and preview Netlify output locally    |
+| `npm run lint`         | Check source code and accessibility rules   |
+| `npm run check`        | Check Astro and TypeScript diagnostics      |
+| `npm run test:deps`    | Check for unused direct dependencies        |
+| `npm run test:a11y`    | Scan SSR pages and verify demo auth         |
+| `npm run format`       | Format the project                          |
+| `npm run format:check` | Check formatting without changing files     |
 
-The Netlify SSR adapter does not support `astro preview` (`npm run preview`). Use the Netlify CLI command above for a local production preview.
+`npm run preview` runs the project-installed [Netlify `serve` command](https://cli.netlify.com/commands/serve/), which builds the production site and serves the Netlify output locally. Netlify CLI is installed with the other development dependencies. This command does not watch for changes; stop and restart it to rebuild. Use `npm run preview -- --offline` to disable features that require network access. The Netlify SSR adapter does not support `astro preview`.
 
 Use Astro's `<Image>` or `<Picture>` components with imported images from `src/assets/images/` for page content. Files in `public/` are copied as-is; optimize static public images before committing them. The supplied public PNGs are already optimized.
 

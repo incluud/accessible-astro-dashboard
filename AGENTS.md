@@ -20,6 +20,7 @@ Check `package.json` for current version and all dependencies.
 - `tailwindcss` - Styling (v4.x with Vite plugin)
 - `@astrojs/mdx` - MDX support
 - `@astrojs/netlify` - Netlify SSR adapter
+- `netlify-cli` - Local production preview through `npm run preview`
 - `astro-icon` - Icon system (using Lucide icon set)
 - ESLint with `eslint-plugin-jsx-a11y-x` - Accessibility linting
 - Prettier with Astro and Tailwind plugins - Code formatting
@@ -79,10 +80,12 @@ Use Node.js 24.22.3 or newer and npm 11.17.0 or newer. Run `nvm install` and `nv
 4. **Preview production build with the Netlify CLI**:
 
    ```bash
-   npx netlify-cli serve
+   npm run preview
    ```
 
-   The Netlify SSR adapter does not support `astro preview` (`npm run preview`).
+   This runs the project-installed `netlify serve`, building and serving Netlify output locally. Netlify CLI is installed with the other development dependencies. Stop and restart the command after changes; it does not watch files. The Netlify SSR adapter does not support `astro preview`.
+
+   The script runs from `scripts/` with `--cwd ..` to explicitly target the root Dashboard and avoid Netlify CLI selecting the private QA workspace. `netlify.toml` supplies the build command and publish directory. For an offline local preview, use `npm run preview -- --offline`.
 
 ### npm Installation Policy
 
@@ -311,6 +314,8 @@ Projects are MDX content in `src/content/projects/`:
 
 This project is configured for **Netlify** deployment with SSR:
 
+`netlify.toml` records the build command and publish directory used by local previews and Netlify builds.
+
 1. Build command: `npm run build`
 2. Publish directory: `dist`
 3. Netlify adapter handles server functions automatically
@@ -324,7 +329,7 @@ This project is configured for **Netlify** deployment with SSR:
 - `output: 'server'` and `@astrojs/netlify` provide SSR
 - `compressHTML: true` compresses HTML output
 - No sitemap or separate asset compression integration is configured
-- Use `npx netlify-cli serve` for production previews; `npm run preview` is not supported by this adapter
+- Use `npm run preview` for production previews through Netlify CLI; `astro preview` is not supported by this adapter
 
 ## Security Considerations
 

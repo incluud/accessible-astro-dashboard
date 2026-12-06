@@ -9,6 +9,7 @@ const ALLOWLIST = new Map([
   ['sass', 'compiles .scss imports implicitly'],
   ['prettier', 'formatter CLI, configured in .prettierrc'],
   ['eslint', 'linter CLI, configured in eslint.config.js'],
+  ['netlify-cli', 'netlify CLI behind npm run preview'],
   ['astro-eslint-parser', 'parser loaded implicitly by eslint-plugin-astro recommended configs'],
 ])
 
