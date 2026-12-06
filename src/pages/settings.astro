@@ -1,18 +1,304 @@
 ---
-import DefaultLayout from '../layouts/DefaultLayout.astro'
+import DefaultLayout from '@layouts/DefaultLayout.astro'
+import { Button, Checkbox, Fieldset, Form, Heading, Input, Radio, Switch, Textarea } from 'accessible-astro-components'
+
+const preferences = [
+  {
+    name: 'dark-mode',
+    label: 'Dark mode',
+    description: 'Use a dark colour scheme across the dashboard.',
+    api: 'darkMode',
+    event: 'darkmode:change',
+  },
+  {
+    name: 'high-contrast',
+    label: 'High contrast',
+    description: 'Strengthen borders, focus indicators, and link underlines.',
+    api: 'highContrast',
+    event: 'highcontrast:change',
+  },
+  {
+    name: 'reduced-motion',
+    label: 'Reduced motion',
+    description: 'Turn off animations and transitions.',
+    api: 'reducedMotion',
+    event: 'reducemotion:change',
+  },
+]
+
+const emailTopics = [
+  { name: 'email-mentions', label: 'Mentions', checked: true },
+  { name: 'email-assignments', label: 'Task assignments', checked: true },
+  { name: 'email-updates', label: 'Project updates', checked: false },
+]
 ---
 
-<DefaultLayout title="Settings">
-  <section>
-    <h1>Settings</h1><br>
-    <p class="size-20">Lorem ipsum dolor sit amet.</p>
-  </section>
-  <section class="margin-32">
-    <div class="space-content">
-      <div class="contents">
-        <h2>Settings overview</h2>
-        <p>Change your preferences like timezone, color palette and profile picture.</p>
-      </div>
+<DefaultLayout title="Settings | Northstar Studio">
+  <div class="settings-page px-4 py-8" data-settings>
+    <header>
+      <Heading level="h1" size="h4">
+        Settings
+      </Heading>
+      <p class="mt-2">Manage your profile, display preferences, notifications, and account security.</p>
+      <p class="demo-note mt-2">
+        Demo workspace. Display preferences are saved in this browser. Other changes are not stored.
+      </p>
+    </header>
+
+    <div class="settings-grid">
+      <section class="settings-panel" aria-labelledby="profile-heading">
+        <Heading level="h2" size="h5" id="profile-heading">
+          Profile
+        </Heading>
+        <p class="panel-intro">How you appear to the rest of the Northstar Studio team.</p>
+        <Form name="profile" data-demo-form="Profile saved.">
+          <Input name="full-name" label="Full name" autocomplete="name" value="Mark Teekman" required />
+          <Input name="email" label="Email" type="email" autocomplete="email" value="mark@northstar.example" required />
+          <Input name="job-title" label="Job title" autocomplete="organization-title" value="Design lead" />
+          <Textarea
+            name="bio"
+            label="Short bio"
+            rows={3}
+            value="Leads the design system and accessibility reviews at Northstar Studio."
+          />
+          <div>
+            <Button htmlType="submit" type="secondary">
+              Save profile
+            </Button>
+          </div>
+        </Form>
+      </section>
+
+      <section class="settings-panel" aria-labelledby="preferences-heading">
+        <Heading level="h2" size="h5" id="preferences-heading">
+          Display preferences
+        </Heading>
+        <p class="panel-intro">Changes apply right away and match the preferences in the launcher.</p>
+        <ul class="preference-list">
+          {preferences.map((preference) => (
+            <li>
+              <Switch
+                name={preference.name}
+                label={preference.label}
+                aria-describedby={`${preference.name}-description`}
+                disabled
+                data-preference={preference.api}
+                data-preference-event={preference.event}
+              />
+              <p id={`${preference.name}-description`} class="preference-description">
+                {preference.description}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="settings-panel" aria-labelledby="notification-settings-heading">
+        <Heading level="h2" size="h5" id="notification-settings-heading">
+          Notifications
+        </Heading>
+        <p class="panel-intro">Choose which updates reach your inbox.</p>
+        <Form name="notification-settings" data-demo-form="Notification settings saved.">
+          <Fieldset name="email-topics" legend="Email me about">
+            {emailTopics.map((topic) => (
+              <Checkbox name={topic.name} label={topic.label} checked={topic.checked} />
+            ))}
+          </Fieldset>
+          <Fieldset name="summary" legend="Summary email">
+            <Radio name="summary" label="Daily" value="daily" />
+            <Radio name="summary" label="Weekly" value="weekly" checked />
+            <Radio name="summary" label="Never" value="never" />
+          </Fieldset>
+          <div>
+            <Button htmlType="submit" type="secondary">
+              Save notification settings
+            </Button>
+          </div>
+        </Form>
+      </section>
+
+      <section class="settings-panel" aria-labelledby="security-heading">
+        <Heading level="h2" size="h5" id="security-heading">
+          Security
+        </Heading>
+        <p class="panel-intro">Keep your account safe with a strong password and two-step verification.</p>
+        <div class="two-step">
+          <Switch
+            name="two-step"
+            label="Two-step verification"
+            aria-describedby="two-step-description"
+            checked
+            data-two-step
+          />
+          <p id="two-step-description" class="preference-description">
+            Ask for a code from your authenticator app when you sign in. Applies right away.
+          </p>
+        </div>
+        <Heading level="h3" size="h6" class="password-heading">
+          Change password
+        </Heading>
+        <Form name="password" data-demo-form="Password updated. In this demo, your password is not changed.">
+          <Input
+            name="current-password"
+            label="Current password"
+            type="password"
+            autocomplete="current-password"
+            data-validation="Enter your current password"
+            data-validation-pattern=".+"
+            required
+          />
+          <div>
+            <Input
+              name="new-password"
+              label="New password"
+              type="password"
+              autocomplete="new-password"
+              aria-describedby="new-password-hint"
+              data-validation="Use at least 8 characters"
+              required
+            />
+            <p id="new-password-hint" class="field-hint">
+              Use at least 8 characters.
+            </p>
+          </div>
+          <div>
+            <Button htmlType="submit" type="secondary">
+              Change password
+            </Button>
+          </div>
+        </Form>
+      </section>
     </div>
-  </section>
+  </div>
 </DefaultLayout>
+
+<script>
+  type PreferenceApi = { enable: () => void; disable: () => void; isEnabled: () => boolean }
+  type ToastApi = { success: (message: string) => void }
+
+  const getApi = (name: string) => (window as unknown as Record<string, PreferenceApi | undefined>)[name]
+  const getToast = () => (window as unknown as { toast?: ToastApi }).toast
+
+  // Preference listeners live on document, so register them once and look up the current switches
+  const flags = window as unknown as { settingsPreferenceListeners?: boolean }
+  if (!flags.settingsPreferenceListeners) {
+    flags.settingsPreferenceListeners = true
+
+    for (const event of ['darkmode:change', 'highcontrast:change', 'reducemotion:change']) {
+      document.addEventListener(event, (changeEvent) => {
+        const { enabled } = (changeEvent as CustomEvent<{ enabled: boolean }>).detail
+        document
+          .querySelectorAll<HTMLInputElement>(`[data-preference-event="${event}"]`)
+          .forEach((input) => (input.checked = enabled))
+      })
+    }
+  }
+
+  function setupSettings() {
+    const page = document.querySelector<HTMLElement>('[data-settings]')
+    if (!page || page.dataset.initialized) return
+    page.dataset.initialized = 'true'
+
+    page.querySelectorAll<HTMLInputElement>('[data-preference]').forEach((input) => {
+      const api = getApi(input.dataset.preference!)
+      if (!api) return
+      input.checked = api.isEnabled()
+      input.disabled = false
+      input.addEventListener('change', () => (input.checked ? api.enable() : api.disable()))
+    })
+
+    const twoStep = page.querySelector<HTMLInputElement>('[data-two-step]')
+    twoStep?.addEventListener('change', () => {
+      getToast()?.success(`Two-step verification turned ${twoStep.checked ? 'on' : 'off'}.`)
+    })
+
+    // Keep the Form component's validation, but show a toast instead of submitting the demo form
+    page.querySelectorAll<HTMLFormElement>('form[data-demo-form]').forEach((form) => {
+      form.submit = () => {
+        getToast()?.success(form.dataset.demoForm!)
+        form.querySelectorAll<HTMLInputElement>('input[type="password"]').forEach((input) => (input.value = ''))
+      }
+    })
+  }
+
+  setupSettings()
+  document.addEventListener('astro:page-load', setupSettings)
+</script>
+
+<style lang="scss">
+  .settings-page {
+    inline-size: 100%;
+    max-inline-size: 80rem;
+  }
+
+  :global(main:has(> .settings-page)) {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+  }
+
+  .demo-note,
+  .panel-intro,
+  .preference-description {
+    font-size: var(--font-size--1);
+  }
+
+  .settings-grid {
+    display: grid;
+    gap: var(--space-m);
+    margin-block-start: var(--space-l);
+
+    @media (min-width: 70rem) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+    }
+  }
+
+  .settings-panel {
+    border: 1px solid var(--border-color-subtle);
+    border-radius: var(--radius-l);
+    padding: var(--space-m);
+    min-inline-size: 0;
+
+    :global(form) {
+      display: grid;
+      gap: var(--space-m);
+    }
+  }
+
+  .panel-intro {
+    margin-block: var(--space-2xs) var(--space-m);
+  }
+
+  .preference-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    > li {
+      padding-block: var(--space-s);
+    }
+
+    > li + li {
+      border-block-start: 1px solid var(--border-color-subtle);
+    }
+
+    > li:first-child {
+      padding-block-start: 0;
+    }
+  }
+
+  .preference-description,
+  .field-hint {
+    margin-block-start: var(--space-3xs);
+  }
+
+  .field-hint {
+    font-size: var(--font-size--1);
+  }
+
+  .password-heading {
+    margin-block: var(--space-l) var(--space-s);
+    border-block-start: 1px solid var(--border-color-subtle);
+    padding-block-start: var(--space-m);
+  }
+</style>

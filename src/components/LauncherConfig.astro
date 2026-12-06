@@ -1,0 +1,42 @@
+---
+import { Launcher, LauncherPreferences, LauncherSwitch, LauncherNav, LauncherLink } from 'accessible-astro-launcher'
+
+import themeConfig from '@theme-config'
+
+const navigationItems = [...themeConfig.navigation.items, ...themeConfig.navigation.secondaryItems].filter(
+  (item) => !item.excludeFromLauncher,
+)
+
+const launcherPreferenceItems = [
+  {
+    enabled: themeConfig.navigation.darkmode,
+    label: 'Dark mode',
+    onAction: 'toggle-dark-mode',
+  },
+  {
+    enabled: themeConfig.navigation.highContrast,
+    label: 'High contrast',
+    onAction: 'toggle-high-contrast',
+  },
+  {
+    enabled: themeConfig.navigation.reducedMotion,
+    label: 'Reduced motion',
+    onAction: 'toggle-reduced-motion',
+  },
+].filter((item) => item.enabled)
+---
+
+<Launcher id={`${themeConfig.id}-launcher`}>
+  {launcherPreferenceItems.length > 0 && (
+    <LauncherPreferences label="Preferences">
+      {launcherPreferenceItems.map((item) => (
+        <LauncherSwitch label={item.label} onAction={item.onAction} />
+      ))}
+    </LauncherPreferences>
+  )}
+  <LauncherNav label="Navigate to">
+    {navigationItems.map((item) => (
+      <LauncherLink label={item.label} href={item.href} />
+    ))}
+  </LauncherNav>
+</Launcher>

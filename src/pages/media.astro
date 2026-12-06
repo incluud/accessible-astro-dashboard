@@ -1,64 +1,214 @@
 ---
-import DefaultLayout from '../layouts/DefaultLayout.astro'
-import { Media, Modal, Pagination } from 'accessible-astro-components'
+import DefaultLayout from '@layouts/DefaultLayout.astro'
+import { Image } from 'astro:assets'
+import { Heading, Modal } from 'accessible-astro-components'
+import earth from '@assets/images/media/earth-from-space.avif'
+import nebula from '@assets/images/media/nebula.avif'
+import ic443 from '@assets/images/media/ic-443.avif'
+
+const photos = [
+  {
+    id: 'earth',
+    title: 'Earth from space',
+    image: earth,
+    alt: 'Blue and white Earth partly in shadow, with swirling clouds against the blackness of space.',
+    description: 'Earth photographed by astronaut Reid Wiseman through an Orion spacecraft window during Artemis II.',
+    credit: 'NASA',
+    photographer: 'https://unsplash.com/@nasa',
+    source: 'https://unsplash.com/photos/view-of-earth-from-space-with-clouds-ErjNGXc9mqA',
+  },
+  {
+    id: 'nebula',
+    title: 'Nebula',
+    image: nebula,
+    alt: 'A glowing blue bubble surrounded by wisps of orange gas and scattered bright stars.',
+    description: 'Blue and orange clouds form a vivid study of colour and light in deep space.',
+    credit: 'NASA',
+    photographer: 'https://unsplash.com/@nasa',
+    source: 'https://unsplash.com/photos/nebula-rTZW4f02zY8',
+  },
+  {
+    id: 'ic-443',
+    title: 'IC 443',
+    image: ic443,
+    alt: 'Golden filaments form a rounded cloud above blue and grey wisps in a dense field of stars.',
+    description: 'An intricate network of golden filaments and blue clouds in IC 443.',
+    credit: 'arnaud girault',
+    photographer: 'https://unsplash.com/@arnaudastro',
+    source: 'https://unsplash.com/photos/a-beautiful-nebula-displays-its-cosmic-dust-BVDpC8gBHtY',
+  },
+]
+
+// Repeat the photos in a different order to fill a second gallery row
+const images = [...photos, ...[photos[1], photos[2], photos[0]].map((photo) => ({ ...photo, id: `${photo.id}-2` }))]
 ---
 
-<DefaultLayout title="Media">
-  <section>
-    <h1>Media</h1><br>
-    <p class="size-20">Lorem ipsum dolor sit amet.</p>
-  </section>
-  <section class="margin-32">
-    <div class="space-content">
-      <div class="contents">
-        <h2>Media overview</h2>
-        <p><em>Results: 1-6 of 24</em></p>
-      </div>
-      <button id="modal-trigger" class="button color-secondary">Add new media item</button>
-      <Modal
-        triggerId="modal-trigger"
-        title="Add media"
-        closeText="Cancel"
-      >
-        <p>You can use this component to include a form that adds a new media item to the list.</p>
+<DefaultLayout title="Media | Northstar Studio">
+  <div class="media-page px-4 py-8">
+    <header>
+      <Heading level="h1" size="h4">
+        Media
+      </Heading>
+      <p class="mt-2">Space photography for Northstar Studio's next creative adventure.</p>
+    </header>
+
+    <!-- Preserve list semantics in Safari when CSS removes the list markers. -->
+    {/* eslint-disable-next-line astro/jsx-a11y/no-redundant-roles */}
+    <ul class="media-gallery" role="list" aria-label="Space photography">
+      {images.map(({ id, title, image }) => (
+        <li class="media-item">
+          <button type="button" id={`preview-${id}`} class="preview-trigger" aria-haspopup="dialog">
+            <Image
+              class="gallery-image"
+              src={image}
+              alt=""
+              widths={[360, 640, 800]}
+              sizes="(min-width: 75rem) 24rem, (min-width: 48rem) 40vw, 100vw"
+              format="webp"
+            />
+            <span class="preview-label">
+              Preview image<span class="sr-only">: {title}</span>
+            </span>
+          </button>
+        </li>
+      ))}
+    </ul>
+
+    <p class="license-note">
+      These sample images are free to use under the <a href="https://unsplash.com/license">Unsplash License</a>.
+    </p>
+
+    {images.map(({ id, title, image, alt, description, credit, photographer, source }) => (
+      <Modal class="media-preview" title={title} triggerId={`preview-${id}`} closeText={`Close ${title} preview`}>
+        <figure class="preview-figure">
+          <Image
+            class="preview-image"
+            src={image}
+            alt={alt}
+            widths={[480, 800, image.width]}
+            sizes="(max-width: 48rem) 85vw, 50rem"
+            format="webp"
+          />
+          <figcaption>
+            <p>{description}</p>
+            <p class="photo-credit">
+              Photo by <a href={photographer}>{credit}</a> on <a href={source}>Unsplash</a>
+            </p>
+          </figcaption>
+        </figure>
       </Modal>
-      <div class="grid small-grid-1 medium-grid-2 large-grid-3 equal-height">
-        <Media 
-          classes="media radius-large elevation-400"
-          src="https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?ixlib=rb-1.2.1&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=2344&q=80"
-        />
-        <Media 
-          classes="media radius-large elevation-400"
-          src="https://images.unsplash.com/photo-1608178398319-48f814d0750c?ixlib=rb-1.2.1&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1758&q=80"
-        />
-        <Media 
-          classes="media radius-large elevation-400"
-          src="https://images.unsplash.com/photo-1454789548928-9efd52dc4031?ixlib=rb-1.2.1&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1760&q=80"
-        />
-        <Media 
-          classes="media radius-large elevation-400"
-          src="https://images.unsplash.com/photo-1590907047706-ee9c08cf3189?ixlib=rb-1.2.1&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1760&q=80"
-        />
-        <Media 
-          classes="media radius-large elevation-400"
-          src="https://images.unsplash.com/photo-1446941611757-91d2c3bd3d45?ixlib=rb-1.2.1&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1402&q=80"
-        />
-        <Media 
-          classes="media radius-large elevation-400"
-          src="https://images.unsplash.com/photo-1536697246787-1f7ae568d89a?ixlib=rb-1.2.1&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1287&q=80"
-        />
-      </div>
-    </div>
-    <div class="grid align-horizontal margin-32">
-      <Pagination />
-    </div>
-  </section>
+    ))}
+  </div>
 </DefaultLayout>
 
-<style lang="scss" is:global>
-  .media {
-    width: 100%;
-    max-height: 250px;
+<style>
+  .media-page {
+    --link-color: light-dark(var(--color-primary-500), var(--color-secondary-100));
+    --link-hover-color: light-dark(var(--color-primary-500), var(--color-secondary-200));
+
+    inline-size: 100%;
+    max-inline-size: 80rem;
+  }
+
+  :global(main:has(> .media-page)) {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+  }
+
+  .media-gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: var(--space-l);
+    margin-block-start: var(--space-l);
+    padding: 0;
+    list-style: none;
+  }
+
+  .media-item {
+    min-inline-size: 0;
+  }
+
+  .preview-trigger {
+    display: grid;
+    position: relative;
+    place-items: center;
+    cursor: zoom-in;
+    border-radius: var(--radius-l);
+    inline-size: 100%;
+  }
+
+  .preview-trigger > * {
+    grid-area: 1 / 1;
+  }
+
+  .gallery-image {
+    display: block;
+    border-radius: inherit;
+    aspect-ratio: 4 / 3;
+    inline-size: 100%;
     object-fit: cover;
+  }
+
+  .preview-label {
+    opacity: 0;
+    border: 1px solid var(--color-neutral-100);
+    border-radius: var(--radius-s);
+    background-color: rgb(0 0 0 / 0.8);
+    padding: var(--space-2xs) var(--space-s);
+    color: var(--color-neutral-100);
+    font-weight: 700;
+    font-size: var(--font-size--1);
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: opacity var(--animation-speed-fast) var(--cubic-bezier);
+    }
+  }
+
+  .preview-trigger:where(:hover, :focus-visible) .preview-label {
+    opacity: 1;
+  }
+
+  /* Touch screens can't hover, so always show what the image does */
+  @media (hover: none) {
+    .preview-label {
+      opacity: 1;
+    }
+  }
+
+  .photo-credit,
+  .license-note {
+    font-size: var(--font-size--1);
+  }
+
+  .license-note {
+    margin-block-start: var(--space-l);
+  }
+
+  .media-page :global(.media-preview) {
+    inline-size: min(56rem, calc(100% - 2rem));
+  }
+
+  .media-page :global(.media-preview .modal-content > h3) {
+    padding-inline-end: var(--space-xl);
+  }
+
+  .preview-figure {
+    display: grid;
+    gap: var(--space-s);
+    inline-size: 100%;
+  }
+
+  .preview-image {
+    display: block;
+    margin-inline: auto;
+    inline-size: 100%;
+    max-inline-size: 100%;
+    block-size: auto;
+    max-block-size: 55svh;
+    object-fit: contain;
+  }
+
+  figcaption .photo-credit {
+    margin-block-start: var(--space-xs);
   }
 </style>

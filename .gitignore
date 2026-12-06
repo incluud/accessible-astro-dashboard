@@ -23,5 +23,11 @@ yarn-error.log*
 # webstorm settings and dictionaries
 .idea
 
-# package lock
-package-lock.json
+# astro build files
+.astro
+
+# cursor
+.cursor/*
+
+# netlify
+.netlify

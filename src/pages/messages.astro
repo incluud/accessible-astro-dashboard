@@ -1,28 +1,85 @@
 ---
-import DefaultLayout from '../layouts/DefaultLayout.astro'
-import EmpyState from '../components/EmpyState.astro'
-import { Modal } from 'accessible-astro-components'
+import DefaultLayout from '@layouts/DefaultLayout.astro'
+import { Button, Heading } from 'accessible-astro-components'
+import { Icon } from 'astro-icon/components'
 ---
 
-<DefaultLayout title="Messages">
-  <section>
-    <h1>Messages</h1><br>
-    <p class="size-20">Lorem ipsum dolor sit amet.</p>
-  </section>
-  <section class="margin-32">
-    <div class="space-content">
-      <h2>Messages overview</h2>
-      <EmpyState>
-        You haven't added any messages yet. Start by adding some.
-      </EmpyState>
-      <button id="modal-trigger" class="button color-secondary">Add your first message</button>
-      <Modal
-        triggerId="modal-trigger"
-        title="Add message"
-        closeText="Cancel"
-      >
-        <p>You can use this component to include a form that adds a new message to the list.</p>
-      </Modal>
-    </div>
-  </section>
+<DefaultLayout title="Messages | Northstar Studio">
+  <div class="messages-page px-4 py-8">
+    <header>
+      <Heading level="h1" size="h4">
+        Messages
+      </Heading>
+      <p class="mt-2">Keep Northstar Studio's project updates and team conversations in one place.</p>
+    </header>
+
+    <section class="messages-empty" aria-labelledby="messages-empty-heading">
+      <div class="empty-icon" aria-hidden="true">
+        <Icon name="lucide:message-circle-heart" size="3rem" />
+      </div>
+      <div class="empty-copy">
+        <Heading level="h2" size="h5" id="messages-empty-heading">
+          No messages yet
+        </Heading>
+        <p>A little quiet in here. Your team's next great conversation will land right here.</p>
+      </div>
+      <Button type="primary" disabled ariaDescribedby="messages-demo-note">
+        <Icon name="lucide:plus" size="1.25rem" aria-hidden="true" />
+        Add first message
+      </Button>
+      <p class="demo-note" id="messages-demo-note">
+        This demo shows the empty state. Adding messages is disabled.
+      </p>
+    </section>
+  </div>
 </DefaultLayout>
+
+<style>
+  .messages-page {
+    inline-size: 100%;
+    max-inline-size: 80rem;
+  }
+
+  :global(main:has(> .messages-page)) {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+  }
+
+  .messages-empty {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: var(--space-m);
+    margin-block-start: var(--space-l);
+    border: 2px dashed light-dark(var(--color-neutral-600), var(--color-neutral-700));
+    border-radius: var(--radius-l);
+    padding: var(--space-xl) var(--space-m);
+    min-block-size: 24rem;
+    text-align: center;
+  }
+
+  .empty-icon {
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: light-dark(var(--color-primary-100), var(--color-neutral-800));
+    inline-size: 5rem;
+    block-size: 5rem;
+    color: var(--link-color);
+  }
+
+  .empty-copy {
+    max-inline-size: 42ch;
+
+    p {
+      margin-block-start: var(--space-xs);
+    }
+  }
+
+  .demo-note {
+    max-inline-size: 48ch;
+    color: light-dark(var(--color-neutral-700), var(--color-neutral-400));
+    font-size: var(--font-size--1);
+  }
+</style>

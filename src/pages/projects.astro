@@ -1,0 +1,195 @@
+---
+import DefaultLayout from '@layouts/DefaultLayout.astro'
+import { getCollection, render } from 'astro:content'
+import {
+  Badge,
+  Button,
+  DataTable,
+  DataTableActions,
+  DataTableBody,
+  DataTableCell,
+  DataTableColumn,
+  DataTableHeader,
+  DataTableInfo,
+  DataTableRow,
+  DataTableSearch,
+  Drawer,
+  Heading,
+} from 'accessible-astro-components'
+
+const entries = (await getCollection('projects')).sort((a, b) => a.data.title.localeCompare(b.data.title))
+const projects = await Promise.all(
+  entries.map(async (entry) => ({
+    id: entry.id,
+    ...entry.data,
+    Content: (await render(entry)).Content,
+  })),
+)
+---
+
+<DefaultLayout title="Projects | Northstar Studio">
+  <div class="projects-page px-4 py-8">
+    <header>
+      <Heading level="h1" size="h4">
+        Projects
+      </Heading>
+      <p class="mt-2">Follow Northstar Studio's current projects, milestones, and next steps.</p>
+      <p class="demo-note mt-2">
+        Demo workspace. Explore the sample project briefs to see what the team is working on.
+      </p>
+    </header>
+
+    <div class="mt-6">
+      <DataTable
+        id="northstar-projects"
+        caption="Northstar Studio projects"
+        captionHidden={true}
+        style="--data-table-min-width: 65rem"
+      >
+        <DataTableSearch
+          slot="search"
+          id="projects-search"
+          label="Search projects"
+          placeholder="Search project, lead, status, or milestone..."
+          aria-controls="northstar-projects"
+        />
+        <DataTableInfo
+          slot="info"
+          start={projects.length ? 1 : 0}
+          end={projects.length}
+          total={projects.length}
+          template="Showing {start} to {end} of {total} projects"
+          filteredTemplate={'Showing {start} to {end} of {filtered} projects matching "{query}"'}
+          emptyLabel={'No projects matching "{query}"'}
+        />
+        <DataTableHeader>
+          <DataTableColumn sortable sorted="ascending" width="20%">
+            Project
+          </DataTableColumn>
+          <DataTableColumn sortable width="18%">
+            Project lead
+          </DataTableColumn>
+          <DataTableColumn sortable width="14%">
+            Status
+          </DataTableColumn>
+          <DataTableColumn sortable width="30%">
+            Next milestone
+          </DataTableColumn>
+          <DataTableColumn class="data-table__column--actions" width="18%">
+            Actions
+          </DataTableColumn>
+        </DataTableHeader>
+        <DataTableBody>
+          {projects.map((project) => (
+            <DataTableRow>
+              <DataTableCell as="th" scope="row">
+                {project.title}
+              </DataTableCell>
+              <DataTableCell>{project.lead}</DataTableCell>
+              <DataTableCell>
+                <Badge size="sm" type={project.status === 'In review' ? 'warning' : 'info'}>
+                  {project.status}
+                </Badge>
+              </DataTableCell>
+              <DataTableCell>{project.milestone}</DataTableCell>
+              <DataTableActions>
+                <Button
+                  id={`brief-${project.id}`}
+                  variant="outlined"
+                  size="sm"
+                  ariaLabel={`Read project brief for ${project.title}`}
+                >
+                  Read project brief
+                </Button>
+              </DataTableActions>
+            </DataTableRow>
+          ))}
+        </DataTableBody>
+      </DataTable>
+    </div>
+
+    {projects.map(({ id, title, description, lead, status, milestone, nextStep, Content }) => (
+      <Drawer title={title} triggerId={`brief-${id}`} closeText={`Close ${title} brief`}>
+        <div class="brief-summary">
+          <Badge size="sm" type={status === 'In review' ? 'warning' : 'info'}>
+            {status}
+          </Badge>
+          <p>Led by {lead}</p>
+          <p>{description}</p>
+          <dl class="brief-meta">
+            <div>
+              <dt>Next milestone</dt>
+              <dd>{milestone}</dd>
+            </div>
+            <div>
+              <dt>Next steps</dt>
+              <dd>{nextStep}</dd>
+            </div>
+          </dl>
+        </div>
+        <!-- Focus inside the scrollable brief lets keyboard users read past the visible content. -->
+        {/* eslint-disable-next-line astro/jsx-a11y/no-noninteractive-tabindex */}
+        <div class="project-brief" tabindex="0" role="region" aria-label={`${title} project brief`}>
+          <Content />
+        </div>
+      </Drawer>
+    ))}
+  </div>
+</DefaultLayout>
+
+<style>
+  .projects-page {
+    inline-size: 100%;
+    max-inline-size: 80rem;
+  }
+
+  :global(main:has(> .projects-page)) {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+  }
+
+  .demo-note {
+    font-size: var(--font-size--1);
+  }
+
+  .projects-page :global(.data-table__search) {
+    grid-template-columns: minmax(0, 1fr);
+    min-inline-size: 0;
+  }
+
+  .brief-meta {
+    display: grid;
+    gap: var(--space-s);
+
+    dt {
+      font-weight: 700;
+    }
+
+    dd {
+      margin-block-start: var(--space-3xs);
+    }
+  }
+
+  .brief-summary {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-xs);
+    margin-block-end: var(--space-m);
+  }
+
+  .project-brief :global(h3) {
+    margin-block: var(--space-m) var(--space-xs);
+    font-size: var(--font-size-0);
+    line-height: 1.4;
+  }
+
+  .project-brief :global(ul) {
+    margin-block: var(--space-xs);
+    padding-inline-start: var(--space-m);
+    list-style: disc;
+  }
+
+  .project-brief :global(li + li) {
+    margin-block-start: var(--space-2xs);
+  }
+</style>

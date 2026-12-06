@@ -1,389 +1,648 @@
 ---
-import ResponsiveToggle from './ResponsiveToggle.astro'
-import { Icon } from 'astro-icon'
+import Logo from './Logo.astro'
+import { Avatar, Link } from 'accessible-astro-components'
+import { LauncherTrigger } from 'accessible-astro-launcher'
+import { Icon } from 'astro-icon/components'
+import LauncherConfig from './LauncherConfig.astro'
+import themeConfig from '@theme-config'
+import { defaultUnreadCount } from '../data/notifications'
+
+interface Props {
+  /**
+   * Whether to float the navigation
+   * @default false
+   */
+  isFloating?: boolean
+}
+
+const { isFloating = false } = Astro.props
+
+const menuUpperItems = themeConfig.navigation.items
+const menuLowerItems = themeConfig.navigation.secondaryItems.map((item) => ({
+  ...item,
+  badge: item.showUnreadCount ? defaultUnreadCount : undefined,
+}))
+
+const pathname = Astro.url.pathname.replace(/\/$/, '') || '/'
+
+const isCurrentPage = (href: string) =>
+  href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`)
+
+const user = {
+  name: 'Mark Teekman',
+  role: 'Admin',
+}
 ---
 
-<div id="main-navigation" class="is-desktop">
-  <div class="desktop-menu">
-    <nav>
-      <ul>
-        <li class="brand-logo">
-          <img src={(await import('../assets/img/logo.svg')).default} >
-          <span class="sr-only">Brand Name</span>
-        </li>
-        <li class="menu-item">
-          <button class="toggle-expanded-view" aria-expanded="false">
-            <Icon pack="majesticons" name="chevron-double-right-line" /> 
-            <span class="sr-only">Expand menu</span>
-          </button>
-        </li>
-        <slot />
-        <li class="menu-item bottom-position">
-          <a href="/login/">
-            <Icon pack="majesticons" name="logout-line" /> 
-            <span class="sr-only">Logout</span>
-          </a>
-        </li>
-        <li class="menu-item bottom-position user-avatar">
-          <a href="/settings/" class="logout-link">
-            <img src="/user-avatar.png" alt="">
-            <span class="sr-only">Settings</span>
-          </a>
-        </li>
-      </ul>
-    </nav>
-  </div>
-  <div class="container mobile-menu padding-16">
-    <a href="/">
-      <img src={(await import('../assets/img/logo.svg')).default} alt="Your Logo">
-    </a>
-    <ResponsiveToggle />
-    <nav>
-      <ul>
-        <slot />
-        <li class="menu-item">
-          <a href="/login">
-            <Icon pack="majesticons" name="logout-line" /> 
-            <span class="sr-only">Logout</span>
-          </a>
-        </li>
-        <li class="menu-item user-avatar">
-          <a href="/settings">
-            <img src="/user-avatar.png" alt="">
-            <span class="sr-only">Settings</span>
-          </a>
-        </li>
-      </ul>
-    </nav>
-  </div>
-</div>
+<LauncherConfig />
+
+<header class="mobile-menu space-between flex items-center gap-2 px-4 py-2 md:hidden">
+  <Logo />
+  <button
+    type="button"
+    aria-expanded="false"
+    aria-controls="main-navigation"
+    class="flex items-center gap-2 rounded-lg border p-2"
+  >
+    <span class="sr-only">Menu</span>
+    <span class="mobile-menu-label" aria-hidden="true">
+      Menu
+    </span>
+    <Icon aria-hidden="true" name="lucide:menu" size="1.5rem" />
+    <Icon aria-hidden="true" name="lucide:x" size="1.5rem" />
+  </button>
+</header>
+<nav
+  id="main-navigation"
+  aria-label="Main"
+  class:list={['space-between shrink-0 flex-col gap-2', { 'is-floating md:rounded-lg': isFloating }]}
+>
+  <ul class="menu flex flex-col gap-2">
+    <li class="logo">
+      <Logo />
+    </li>
+    <li class="search">
+      <LauncherTrigger launcherId={`${themeConfig.id}-launcher`} placeholder="Open launcher" />
+    </li>
+    <li class="toggle">
+      <button type="button">
+        <Icon aria-hidden="true" name="lucide:panel-left-open" size="1.5rem" />
+        <Icon aria-hidden="true" name="lucide:panel-left-close" size="1.5rem" />
+        <span>Expand sidebar</span>
+      </button>
+    </li>
+    {menuUpperItems.map((item) => (
+      <li>
+        <Link href={item.href} aria-current={isCurrentPage(item.href) ? 'page' : undefined}>
+          <Icon aria-hidden="true" name={item.icon} size="1.5rem" />
+          <span>{item.label}</span>
+        </Link>
+      </li>
+    ))}
+  </ul>
+  <ul class="menu flex flex-col gap-2 rounded-lg">
+    {menuLowerItems.map((item) => (
+      <li>
+        <Link href={item.href} aria-current={isCurrentPage(item.href) ? 'page' : undefined}>
+          <Icon aria-hidden="true" name={item.icon} size="1.5rem" />
+          <span>{item.label}</span>
+          {item.badge !== undefined && (
+            <>
+              <b class="badge" aria-hidden="true" hidden={!item.badge} data-unread-badge>
+                {item.badge}
+              </b>
+              <span class="sr-only" data-unread-label>
+                {item.badge ? `, ${item.badge} unread` : ''}
+              </span>
+            </>
+          )}
+        </Link>
+      </li>
+    ))}
+    <li class="user">
+      <Avatar title={user.name} subtitle={user.role} size="46px" />
+    </li>
+  </ul>
+</nav>
 
 <script>
-  // variables
-  const mainNav = document.querySelector('#main-navigation')
-  const mainMenu = mainNav.querySelector('ul')
-  const toggleExpandedView = document.querySelector('.toggle-expanded-view')
-  const menuIconLabels = [...mainNav.querySelectorAll('.sr-only')]
-  const mediaQuery = window.matchMedia('(min-width: 48em)')
-  let isMenuExpanded = localStorage.getItem('isMenuExpanded')
+  import { countUnread, getUnreadState } from '../data/notifications'
 
-  // functions
-  const setActiveMenuItem = () => {
-    const menuItems = [...mainMenu.querySelectorAll('a:not([rel*="external"])')]
+  const renderUnreadBadge = (count = countUnread(getUnreadState())) => {
+    const badge = document.querySelector<HTMLElement>('[data-unread-badge]')
+    const label = document.querySelector<HTMLElement>('[data-unread-label]')
+    if (!badge || !label) return
 
-    menuItems.forEach(menuItem => {
-      if (menuItem.pathname === window.location.pathname) {
-        menuItem.classList.add('is-active')
-        menuItem.setAttribute('aria-current', 'page')
-      }
-    })
+    badge.textContent = String(count)
+    badge.hidden = count === 0
+    label.textContent = count ? `, ${count} unread` : ''
   }
 
-  const expandMenu = () => {
-    mainNav.classList.add('is-expanded')
-    localStorage.setItem('isMenuExpanded', 'true')
-    toggleExpandedView.setAttribute('aria-expanded', 'true')
-    toggleExpandedView.querySelector('span').textContent = 'Collapse menu'
-    
-    menuIconLabels.forEach(menuIconLabel => {
-      menuIconLabel.classList.remove('sr-only')
-    })
-  }
-
-  const collapseMenu = () => {
-    mainNav.classList.remove('is-expanded')
-    localStorage.setItem('isMenuExpanded', null)
-    toggleExpandedView.setAttribute('aria-expanded', 'false')
-    toggleExpandedView.querySelector('span').textContent = 'Expand menu'
-    
-    menuIconLabels.forEach(menuIconLabel => {
-      menuIconLabel.classList.add('sr-only')
-    })
-  }
-
-  const checkViewportWidth = () => {
-    if (mediaQuery.matches) {
-      mainNav.classList.add('is-desktop')
-      mainNav.classList.remove('is-mobile')
-
-      collapseMenu()
-    } else {
-      mainNav.classList.remove('is-desktop')
-      mainNav.classList.add('is-mobile')
-
-      collapseMenu()
-    }
-  }
-
-  // execution
-  mainMenu && mainMenu.addEventListener('keydown', event => {
-    const currentMenuItem = event.target.closest('li')
-    const menuItems = [...mainMenu.querySelectorAll('.menu-item')]
-    const currentIndex = menuItems.findIndex(item => item === currentMenuItem)
-
-    const key = event.key
-    let targetItem
-
-    if (key === 'ArrowDown') {
-      event.preventDefault()
-      if (menuItems.indexOf(currentMenuItem) === menuItems.length - 1) {
-        targetItem = menuItems[0]
-      } else {
-        targetItem = menuItems[currentIndex + 1]
-      }
-    }
-
-    if (key === 'ArrowUp') {
-      event.preventDefault()
-      if (menuItems.indexOf(currentMenuItem) === 0) {
-        targetItem = menuItems[menuItems.length - 1]
-      } else {
-        targetItem = menuItems[currentIndex - 1]
-      }
-    }
-
-    if (key === 'Escape') {
-      targetItem = menuItems[0]
-    }
-
-    if (targetItem) {
-      targetItem.querySelector('a, button, input').focus()
-    }
-  })
-
-  toggleExpandedView.addEventListener('click', () => {
-    mainNav.classList.contains('is-expanded')
-      ? collapseMenu()
-      : expandMenu()
-  })
-
-  window.addEventListener('resize', checkViewportWidth)
-
-  setActiveMenuItem()
-  checkViewportWidth()
-
-  if (isMenuExpanded === 'true') {
-    expandMenu()
-  }
+  renderUnreadBadge()
+  // Update before the new page paints, so the server-rendered default count never flashes
+  document.addEventListener('astro:after-swap', () => renderUnreadBadge())
+  document.addEventListener('notifications:change', (event) =>
+    renderUnreadBadge((event as CustomEvent<{ unread: number }>).detail.unread),
+  )
 </script>
 
-<style lang="scss" is:global>
-  @use '../assets/scss/base/border' as *;
+<script>
+  const mobileQuery = window.matchMedia('(min-width: 768px)')
+
+  const getMobileElements = () => {
+    const button = document.querySelector<HTMLButtonElement>('.mobile-menu button')
+    const navigation = document.querySelector<HTMLElement>('#main-navigation')
+    return button && navigation ? { button, navigation } : null
+  }
+
+  const setMobileMenu = (isOpen: boolean) => {
+    const elements = getMobileElements()
+    if (!elements) return
+
+    elements.button.setAttribute('aria-expanded', String(isOpen))
+    elements.button.querySelector('.mobile-menu-label')!.textContent = isOpen ? 'Close' : 'Menu'
+  }
+
+  const isMobileMenuOpen = () => getMobileElements()?.button.getAttribute('aria-expanded') === 'true'
+
+  const isInOpenLauncher = (target: EventTarget | null) =>
+    target instanceof Element && Boolean(target.closest('dialog.launcher[open]'))
+
+  document.addEventListener('astro:page-load', () => {
+    const elements = getMobileElements()
+    if (!elements) return
+
+    const { button, navigation } = elements
+    setMobileMenu(false)
+
+    button.addEventListener('click', () => setMobileMenu(!isMobileMenuOpen()))
+
+    // Close the menu when focus leaves it, so it never covers the focused element
+    const closeOnFocusOut = (event: FocusEvent) => {
+      const nextTarget = event.relatedTarget as Node | null
+      if (!isMobileMenuOpen() || !nextTarget) return
+      if (button.contains(nextTarget) || navigation.contains(nextTarget)) return
+      // The launcher restores focus to its trigger, so keep that trigger visible.
+      if (isInOpenLauncher(nextTarget)) return
+      setMobileMenu(false)
+    }
+
+    button.addEventListener('focusout', closeOnFocusOut)
+    navigation.addEventListener('focusout', closeOnFocusOut)
+  })
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || !isMobileMenuOpen()) return
+    // Let Escape dismiss the launcher before closing the menu underneath it.
+    if (isInOpenLauncher(event.target)) return
+
+    setMobileMenu(false)
+    getMobileElements()?.button.focus()
+  })
+
+  mobileQuery.addEventListener('change', ({ matches }) => {
+    if (matches) setMobileMenu(false)
+  })
+</script>
+
+<script is:inline>
+  ;(() => {
+    const sidebarQuery = window.matchMedia('(max-width: 900px)')
+
+    const getSidebar = () => {
+      const navigation = document.querySelector('#main-navigation')
+      const toggleButton = navigation?.querySelector('.toggle button')
+      return navigation && toggleButton ? { navigation, toggleButton } : null
+    }
+
+    const setSidebar = (isExpanded) => {
+      const sidebar = getSidebar()
+      if (!sidebar) return
+
+      sidebar.navigation.classList.toggle('is-expanded', isExpanded)
+      sidebar.toggleButton.querySelector('span').textContent = isExpanded ? 'Collapse sidebar' : 'Expand sidebar'
+    }
+
+    const initializeSidebar = () => {
+      const sidebar = getSidebar()
+      if (!sidebar) return
+
+      setSidebar(!sidebarQuery.matches && localStorage.getItem('navigation-expanded') === 'true')
+
+      if (sidebar.toggleButton.dataset.listenerAttached) return
+      sidebar.toggleButton.dataset.listenerAttached = 'true'
+
+      sidebar.toggleButton.addEventListener('click', () => {
+        const isExpanded = !sidebar.navigation.classList.contains('is-expanded')
+        setSidebar(isExpanded)
+        localStorage.setItem('navigation-expanded', String(isExpanded))
+      })
+    }
+
+    initializeSidebar()
+
+    // Inline scripts run again after every page swap, so register document-level listeners only once
+    if (window.sidebarListenersAttached) return
+    window.sidebarListenersAttached = true
+
+    document.addEventListener('astro:after-swap', initializeSidebar)
+    sidebarQuery.addEventListener('change', ({ matches }) => {
+      if (matches) setSidebar(false)
+    })
+  })()
+</script>
+
+<style lang="scss">
   @use '../assets/scss/base/breakpoint' as *;
-  @use '../assets/scss/base/elevation' as *;
-  @use '../assets/scss/base/size' as *;
+  @use '../assets/scss/base/mixins' as *;
 
-  #main-navigation {
-    background-color: var(--neutral-900);
+  :root {
+    --mobile-menu-height: 64px;
+    --navigation-bg: light-dark(var(--color-neutral-200), var(--color-neutral-800));
+    --navigation-border: light-dark(var(--color-neutral-600), var(--color-neutral-600));
+    --interaction-color: light-dark(var(--color-secondary-200), var(--color-secondary-500));
+    --current-indicator-color: light-dark(var(--color-secondary-500), var(--color-secondary-100));
+    --launcher-border: light-dark(var(--color-neutral-600), var(--color-neutral-500));
+    --launcher-highlight-border: light-dark(var(--color-secondary-500), var(--color-secondary-100));
+    --launcher-text-muted: var(--foreground-color);
+    --badge-bg: light-dark(var(--color-primary-500), var(--color-primary-200));
+    --badge-color: light-dark(var(--color-neutral-100), var(--color-neutral-900));
+  }
 
-    > .container {
-      display: flex;
-      justify-content: space-between;
-      flex-wrap: wrap;
-    }
+  :global(.high-contrast) {
+    --navigation-border: var(--border-color);
+    --launcher-border: var(--border-color);
+  }
 
-    &.is-desktop {
-      width: 60px;
-      min-height: 100vh;
-      position: fixed;
-      z-index: 1;
-      box-shadow: 0 0 40px rgba(0, 0, 0, 0.15);
+  .mobile-menu {
+    position: relative;
+    z-index: var(--z-index-2);
+    border-bottom: 1px solid var(--navigation-border);
+    background-color: var(--navigation-bg);
+    inline-size: 100%;
+    block-size: var(--mobile-menu-height);
 
-      .mobile-menu { 
-        display: none; 
-      }
-    }
+    > button {
+      border-color: var(--launcher-border);
 
-    &.is-mobile {
-      flex-direction: column;
-
-      .mobile-menu { 
-        nav {
-          display: none; 
-        }
-
-        &.show nav {
-          display: block;
-        }
-      }
-
-      .responsive-toggle {
+      svg:first-of-type {
         display: block;
       }
 
-      .desktop-menu {
+      svg:last-of-type {
         display: none;
       }
-    }
 
-    nav {
-      width: 100%;
-
-      > ul {
-        display: flex;
-        width: 100%;
-
-        .is-active {
-          font-weight: bold;
+      &[aria-expanded='true'] {
+        svg:first-of-type {
+          display: none;
         }
-      }
 
-      li,
-      a,
-      button {
-        width: 100%;
-      }
-
-      a,
-      button {
-        display: flex;
-        justify-content: center;
-        padding: 1rem 0;
-        color: var(--neutral-400);
-        transition: color 0.2s ease-in-out, background-color 0.2s ease-in-out;
-      }
-
-      .user-avatar a {
-        padding: 0;
-        
-        img {
-          padding: 0.5rem;
-          max-width: 60px;
-          border-radius: 100%;
-        }
-      }
-
-      button {
-        border: none;
-      }
-
-      svg {
-        width: 30px;
-      
-        path {
-          fill: var(--neutral-600);
-          transition: fill 0.2s ease-in-out;
-        }
-      }
-
-      a:hover,
-      a:focus,
-      a.is-active,
-      button:hover, 
-      button:not(.toggle-expanded-view):focus {
-        color: var(--neutral-800);
-        background-color: var(--secondary-200);
-
-        svg path {
-          fill: var(--neutral-800);
+        svg:last-of-type {
+          display: block;
         }
       }
     }
 
-    .desktop-menu {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      min-height: 100vh;
+    + nav {
+      @include breakpoint('m', 'max') {
+        display: none;
+        position: absolute;
+        translate: 0 -100%;
+        opacity: 0;
+        z-index: var(--z-index-1);
+        inset: 0 0 auto 0;
+        border-bottom: 1px solid var(--navigation-border);
 
-      ul {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        min-height: 100vh;
-        position: relative;
-
-        .bottom-position {
-          position: absolute;
+        @media (prefers-reduced-motion: no-preference) {
+          transition-behavior: allow-discrete;
+          transition-duration: var(--animation-speed-instant);
+          transition-property: display, opacity, translate;
+          transition-timing-function: var(--cubic-bezier);
         }
 
-        .bottom-position:nth-last-of-type(1) { bottom: 0; }
-        .bottom-position:nth-last-of-type(2) { bottom: 3.75rem; }
-        .bottom-position:nth-last-of-type(3) { bottom: 8rem; }
+        :global(.logo),
+        :global(.toggle) {
+          display: none;
+        }
 
-        .brand-logo {
+        .search {
+          padding: var(--space-s) var(--space-s) 0;
+        }
+
+        :global(.launcher-trigger .placeholder) {
+          display: flex;
+        }
+
+        :global(.avatar) {
+          padding: 0 var(--space-s) var(--space-s) var(--space-s);
+
+          :global(.content p) {
+            opacity: 1;
+            max-inline-size: fit-content;
+          }
+        }
+
+        a,
+        button:not(.trigger) {
           display: flex;
           align-items: center;
-          gap: 0.5rem;
-          padding: 1rem;
-          color: var(--neutral-100);
-          background-color: var(--neutral-700);
+          gap: var(--space-2xs);
+          padding: var(--space-s);
 
-          img {
-            max-height: 18px;
+          &::before {
+            border-radius: 0;
           }
+        }
+
+        .badge {
+          position: static;
+          margin-inline-start: auto;
         }
       }
+    }
 
-      .toggle-expanded-view {
-        svg {
-          padding-top: 3px;
-        }
+    &:has(button[aria-expanded='true']) {
+      border-color: transparent;
 
-        span {
-        text-decoration: underline;
-        }
+      + nav {
+        display: flex;
+        position: absolute;
+        translate: 0 var(--mobile-menu-height);
+        opacity: 1;
+        z-index: var(--z-index-1);
+        inset: 0 0 auto 0;
 
-        &:hover,
-        &:focus {
-          span {
-            text-decoration: none;
-          }
+        @starting-style {
+          translate: 0 -100%;
+          opacity: 0;
         }
+      }
+    }
+  }
+
+  nav {
+    --space-around: var(--space-l);
+    --menu-width: 64px;
+
+    display: none;
+    border-right-width: 1px;
+    border-color: var(--navigation-border);
+    background-color: var(--navigation-bg);
+    color: var(--foreground-color);
+
+    @include breakpoint(m) {
+      display: flex;
+      padding-inline: var(--space-2xs);
+      padding-block: var(--space-xs);
+      inline-size: var(--menu-width);
+      min-block-size: 100dvh;
+    }
+
+    // Keep the sidebar at viewport height when all items fit, so it never stretches to the page height.
+    // Shorter viewports keep the full-height sidebar, since a scroll container would clip focus outlines.
+    @media (min-width: 768px) and (min-height: 46rem) {
+      position: sticky;
+      align-self: flex-start;
+      inset-block-start: 0;
+      block-size: 100dvh;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: inline-size var(--animation-speed-fast) var(--cubic-bezier);
+    }
+
+    &.is-floating {
+      @include breakpoint(m) {
+        margin-inline-start: var(--space-xs);
+        margin-block-start: var(--space-xs);
+        border-width: 1px;
+        min-block-size: calc(100dvh - var(--space-around) / 2 - var(--space-xs));
+      }
+
+      @media (min-width: 768px) and (min-height: 46rem) {
+        inset-block-start: var(--space-xs);
+        block-size: calc(100dvh - var(--space-xs) * 2);
+        min-block-size: 0;
       }
     }
 
     &.is-expanded {
-      width: 200px;
+      --menu-width: 260px;
 
-      .desktop-menu {
+      @include breakpoint(m) {
         a,
-        button {
-          justify-content: left;
+        button:not(.trigger) {
+          display: flex;
           align-items: center;
-          gap: 0.5rem;
-          padding: 1rem 0.75rem;
+          gap: var(--space-2xs);
+
+          &::before {
+            inset-inline-start: calc(var(--space-2xs) * -1);
+            border-radius: 0;
+            inline-size: calc(100% + var(--space-2xs) * 2);
+          }
         }
 
-        .user-avatar a {
-          padding: 0.5rem 0.3rem 0;
+        // Align the current page indicator with the sidebar edge, like the expanded highlight
+        a[aria-current='page']::after {
+          inset-inline-start: calc(var(--space-2xs) * -1);
+          border-start-start-radius: 0;
+          border-end-start-radius: 0;
         }
-      } 
 
-      ~ main {
-        margin-left: 200px;
-      }
-    }
+        .badge {
+          position: static;
+          margin-inline-start: auto;
+        }
 
-    .mobile-menu nav {
-      > ul {
-        flex-direction: column;
-        margin-top: 1rem;
+        :global(.logo p),
+        :global(.avatar .content p) {
+          opacity: 1;
+          max-inline-size: 200px;
 
-        a {
-          justify-content: start;
-          align-items: center;
-          gap: 0.5rem;
+          @media (prefers-reduced-motion: no-preference) {
+            transition:
+              opacity var(--animation-speed-fast) var(--cubic-bezier) 100ms,
+              max-inline-size var(--animation-speed-fast) var(--cubic-bezier);
+          }
+        }
 
-          &:hover,
-          &:focus {
-            color: var(--secondary-200);
-            background-color: transparent;
+        // Reveal the launcher text after the sidebar has started widening, so it never overflows the trigger
+        :global(.launcher-trigger .placeholder),
+        :global(.launcher-trigger .shortcut) {
+          display: flex;
+          opacity: 1;
 
-            svg path {
-              fill: var(--secondary-200);
+          @media (prefers-reduced-motion: no-preference) {
+            transition: opacity var(--animation-speed-fast) var(--cubic-bezier) 100ms;
+
+            @starting-style {
+              opacity: 0;
             }
           }
         }
       }
+    }
 
-      svg {
-        width: 35px;
-      
-        path {
-          transition: fill 0.2s ease-in-out;
+    :global(.launcher-trigger),
+    :global(.launcher-trigger .trigger) {
+      inline-size: 100%;
+    }
+
+    :global(.launcher-trigger .trigger) {
+      min-block-size: var(--target-size-max);
+      overflow: clip;
+    }
+
+    a,
+    button:not(.trigger) {
+      display: grid;
+      position: relative;
+      place-items: center;
+      border-radius: var(--radius-s);
+      inline-size: 100%;
+      block-size: var(--target-size-max);
+      color: var(--foreground-color);
+    }
+
+    a::before,
+    button:not(.trigger)::before {
+      position: absolute;
+      opacity: 0;
+      inset: 0;
+      border-radius: inherit;
+      background-color: var(--interaction-color);
+      pointer-events: none;
+      content: '';
+
+      @media (prefers-reduced-motion: no-preference) {
+        transition: opacity var(--animation-speed-fast) var(--cubic-bezier);
+      }
+    }
+
+    .badge {
+      display: grid;
+      position: absolute;
+      place-items: center;
+      inset-block-start: 2px;
+      inset-inline-start: calc(50% + 2px);
+      border: 2px solid var(--navigation-bg);
+      border-radius: var(--radius-h);
+      background-color: var(--badge-bg);
+      padding-inline: 0.3em;
+      min-inline-size: 1.4rem;
+      block-size: 1.4rem;
+      color: var(--badge-color);
+      font-weight: 700;
+      font-size: 0.75rem;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+
+      &[hidden] {
+        display: none;
+      }
+    }
+
+    a[aria-current='page']::after {
+      position: absolute;
+      inset-block: var(--space-2xs);
+      inset-inline-start: 0;
+      border-radius: var(--radius-s);
+      background-color: var(--current-indicator-color);
+      inline-size: 4px;
+      content: '';
+    }
+
+    :global(.logo p),
+    :global(.avatar .content p) {
+      opacity: 0;
+      max-inline-size: 0;
+      overflow: hidden;
+      white-space: nowrap;
+
+      @media (prefers-reduced-motion: no-preference) {
+        transition:
+          opacity var(--animation-speed-fast) var(--cubic-bezier),
+          max-inline-size var(--animation-speed-fast) var(--cubic-bezier);
+      }
+    }
+
+    :global(.launcher-trigger .placeholder),
+    :global(.launcher-trigger .shortcut) {
+      display: none;
+      // Keep the text on its own layer, so the browser doesn't re-render the glyphs when the fade ends
+      will-change: opacity;
+    }
+
+    &:not(.is-expanded) {
+      --launcher-border: transparent;
+
+      :global(.launcher-trigger .trigger) {
+        @include breakpoint(m) {
+          justify-content: center;
         }
       }
+
+      span {
+        @include breakpoint(m) {
+          @include sr-only;
+        }
+      }
+    }
+  }
+
+  li.logo {
+    margin-block-end: var(--space-2xs);
+  }
+
+  li.search {
+    margin-block-end: var(--space-xs);
+    border-block-end: 1px solid var(--navigation-border);
+    padding-block-end: var(--space-xs);
+  }
+
+  li.user {
+    border-block-start: 1px solid var(--navigation-border);
+    padding-block-start: var(--space-xs);
+  }
+
+  span,
+  :global(.avatar) {
+    z-index: 1;
+  }
+
+  .toggle {
+    display: none;
+
+    @include breakpoint(900px) {
+      display: grid;
+    }
+
+    svg:first-of-type {
+      display: block;
+    }
+
+    svg:last-of-type {
+      display: none;
+    }
+  }
+
+  .is-expanded .toggle {
+    svg:first-of-type {
+      display: none;
+    }
+
+    svg:last-of-type {
+      display: block;
+    }
+  }
+
+  svg {
+    position: relative;
+    flex-shrink: 0;
+    color: var(--foreground-color);
+  }
+
+  nav a[aria-current='page'],
+  nav a:where(:hover, :focus-visible),
+  nav button:not(.trigger):where(:hover, :focus-visible) {
+    color: var(--foreground-color);
+
+    &::before {
+      opacity: 0.5;
+    }
+  }
+
+  @media (forced-colors: active) {
+    a[aria-current='page']::after {
+      background-color: Highlight;
+      forced-color-adjust: none;
+    }
+
+    a:where(:hover, :focus-visible) span,
+    button:not(.trigger):where(:hover, :focus-visible) span {
+      text-decoration: underline;
     }
   }
 </style>

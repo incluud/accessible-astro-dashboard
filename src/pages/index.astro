@@ -1,45 +1,736 @@
 ---
-import DefaultLayout from '../layouts/DefaultLayout.astro'
-import DashboardWidget from '../components/DashboardWidget.astro';
+import DefaultLayout from '@layouts/DefaultLayout.astro'
+import { getCollection } from 'astro:content'
+import { Icon } from 'astro-icon/components'
+import { Avatar, Badge, Button, Drawer, Heading, Tooltip } from 'accessible-astro-components'
+import { defaultUnreadCount } from '../data/notifications'
+
+const projects = (await getCollection('projects'))
+  .sort((a, b) => a.data.order - b.data.order)
+  .map(({ id, data }) => ({
+    id,
+    name: data.title,
+    description: data.description,
+    status: data.status,
+    owner: data.lead,
+    milestone: data.milestone,
+    nextStep: data.nextStep,
+  }))
+
+const projectsInReview = projects.filter(({ status }) => status === 'In review').length
+
+const quickLinks = [
+  { href: '/users', label: 'Users', icon: 'lucide:users', count: 36, meta: 'members, 23 active', tone: 'users' },
+  {
+    href: '/projects',
+    label: 'Projects',
+    icon: 'lucide:folder-tree',
+    count: projects.length,
+    meta: `active, ${projectsInReview} in review`,
+    tone: 'projects',
+  },
+  { href: '/messages', label: 'Messages', icon: 'lucide:mail', count: 0, meta: 'new messages', tone: 'messages' },
+  {
+    href: '/notifications',
+    label: 'Notifications',
+    icon: 'lucide:bell',
+    count: defaultUnreadCount,
+    meta: 'unread',
+    tone: 'notifications',
+  },
+]
+
+const stats = [
+  { label: 'Tasks completed', value: '48', change: '+12% vs last month', trend: 'up' },
+  { label: 'Hours logged', value: '326', change: '+8% vs last month', trend: 'up' },
+  { label: 'Average review time', value: '1.8 days', change: '0.4 days faster than last month', trend: 'down' },
+]
+
+const weeklyTasks = [
+  { week: 'Sep 29', date: '2026-09-29', tasks: 4 },
+  { week: 'Oct 6', date: '2026-10-06', tasks: 6 },
+  { week: 'Oct 13', date: '2026-10-13', tasks: 5 },
+  { week: 'Oct 20', date: '2026-10-20', tasks: 8 },
+  { week: 'Oct 27', date: '2026-10-27', tasks: 7 },
+  { week: 'Nov 3', date: '2026-11-03', tasks: 9 },
+  { week: 'Nov 10', date: '2026-11-10', tasks: 7 },
+  { week: 'Nov 17', date: '2026-11-17', tasks: 11 },
+]
+
+const totalWeeklyTasks = weeklyTasks.reduce((total, { tasks }) => total + tasks, 0)
+const busiestWeek = weeklyTasks.reduce((busiest, week) => (week.tasks > busiest.tasks ? week : busiest))
+const maxWeeklyTasks = busiestWeek.tasks
+
+const team = [
+  { name: 'Kathryn Murphy', initials: 'KM', role: 'Admin', projects: 3, type: 'info' },
+  { name: 'Floyd Miles', initials: 'FM', role: 'Project lead', projects: 2, type: 'success' },
+  { name: 'Courtney Henry', initials: 'CH', role: 'Designer', projects: 3, type: 'warning' },
+  { name: 'Darlene Robertson', initials: 'DR', role: 'Project lead', projects: 2, type: 'default' },
+  { name: 'Albert Flores', initials: 'AF', role: 'Designer', projects: 1, type: 'success' },
+] as const
+const tasks = [
+  { id: 'homepage-feedback', title: 'Share homepage feedback', project: 'Community website' },
+  { id: 'form-guidelines', title: 'Review form guidelines', project: 'Design system' },
+  { id: 'prototype-session', title: 'Prepare the prototype session', project: 'Customer portal' },
+]
+
+const activity = [
+  { person: 'Kathryn Murphy', action: 'shared the homepage for review.', project: 'Community website' },
+  { person: 'Courtney Henry', action: 'added examples to the form guidelines.', project: 'Design system' },
+  { person: 'Floyd Miles', action: 'scheduled a prototype session with support.', project: 'Customer portal' },
+]
 ---
 
-<DefaultLayout title="Dashboard">
-  <section>
-    <h1>Welcome Astronaut 🧑‍🚀</h1><br>
-    <p class="size-20">Build fast dashboards, faster (and accessible).</p>
-  </section>
-  <section class="margin-32">
-    <div class="space-content">
-      <div class="contents">
-        <h2>Widgets</h2>
-        <p id="current-time" class="size-12"></p>
+<DefaultLayout title="Northstar Studio | Dashboard">
+  <div class="workspace-page px-4 py-8" data-workspace>
+    <header class="workspace-header">
+      <p class="workspace-date">
+        <time datetime="2026-11-24">Tuesday 24 November 2026</time>
+      </p>
+      <Heading level="h1" size="h4">
+        Welcome back, Mark
+      </Heading>
+      <p>Here's what's happening at Northstar Studio this week.</p>
+      <p class="demo-note">Demo workspace with sample data. Task changes reset when you refresh or leave this page.</p>
+    </header>
+
+    <nav class="quick-links" aria-label="Quick links">
+      <ul>
+        {quickLinks.map((link) => (
+          <li>
+            <a href={link.href} class:list={['quick-link', `tone-${link.tone}`]}>
+              <span class="quick-link-top">
+                <span class="quick-link-label">{link.label}</span>
+                <span class="quick-link-icon">
+                  <Icon aria-hidden="true" name={link.icon} size="1.25rem" />
+                </span>
+              </span>
+              <span class="quick-link-count" data-unread-count={link.tone === 'notifications' ? '' : undefined}>
+                {link.count}
+              </span>
+              <span class="quick-link-meta">{link.meta}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <section class="stats" aria-labelledby="stats-heading">
+      <Heading level="h2" size="h5" id="stats-heading">
+        This month
+      </Heading>
+      <ul class="stats-list">
+        {stats.map((stat) => (
+          <li class="workspace-panel stat">
+            <p class="stat-label">{stat.label}</p>
+            <p class="stat-value">{stat.value}</p>
+            <p class="stat-change">
+              <Icon
+                aria-hidden="true"
+                name={stat.trend === 'up' ? 'lucide:trending-up' : 'lucide:trending-down'}
+                size="1rem"
+              />
+              {stat.change}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <div class="workspace-grid">
+      <div class="workspace-column">
+        <section class="workspace-panel" aria-labelledby="chart-heading">
+          <Heading level="h2" size="h5" id="chart-heading">
+            Tasks completed per week
+          </Heading>
+          <p class="chart-summary">
+            {totalWeeklyTasks} tasks completed in the last {weeklyTasks.length} weeks. The busiest week was{' '}
+            {busiestWeek.week} with {busiestWeek.tasks} tasks.
+          </p>
+          <ol class="chart" style={`--chart-max: ${maxWeeklyTasks}`}>
+            {weeklyTasks.map((week) => (
+              <li style={`--chart-value: ${week.tasks}`}>
+                <span class="chart-label">
+                  <span class="sr-only">Week of </span>
+                  <time datetime={week.date}>{week.week}</time>
+                </span>
+                <span class="chart-value">
+                  {week.tasks}
+                  <span class="sr-only"> tasks</span>
+                </span>
+                <span class="chart-bar" aria-hidden="true" />
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section class="workspace-panel" aria-labelledby="projects-heading">
+          <Heading level="h2" size="h5" id="projects-heading">
+            Active projects
+          </Heading>
+          <ul class="project-list">
+            {projects.map((project) => (
+              <li>
+                <div class="project-heading">
+                  <h3>{project.name}</h3>
+                  <Badge size="sm" type={project.status === 'In review' ? 'warning' : 'info'}>
+                    {project.status}
+                  </Badge>
+                </div>
+                <p>{project.description}</p>
+                <div class="project-footer">
+                  <span>Led by {project.owner}</span>
+                  <Button
+                    id={`project-${project.id}`}
+                    size="sm"
+                    variant="outlined"
+                    ariaLabel={`View details for ${project.name}`}
+                  >
+                    View details
+                  </Button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
       </div>
-      <div class="grid small-grid-1 medium-grid-2 large-grid-3 equal-height">
-        <DashboardWidget />
-        <DashboardWidget
-          number="+33"
-          title="Products sold"
-        />
-        <DashboardWidget
-          number="-120"
-          title="Images deleted"
-          type="error"
-        />
-        <div class="radius-large space-96" style="border: 4px dashed grey;"></div>
-        <div class="radius-large space-96" style="border: 4px dashed grey;"></div>
-        <div class="radius-large space-96" style="border: 4px dashed grey;"></div>
-        <div class="radius-large space-96" style="border: 4px dashed grey;"></div>
-        <div class="radius-large space-96" style="border: 4px dashed grey;"></div>
-        <div class="radius-large space-96" style="border: 4px dashed grey;"></div>
-        <div class="radius-large space-96" style="border: 4px dashed grey;"></div>
-        <div class="radius-large space-96" style="border: 4px dashed grey;"></div>
-        <div class="radius-large space-96" style="border: 4px dashed grey;"></div>
+
+      <div class="workspace-column">
+        <section class="workspace-panel" aria-labelledby="team-heading">
+          <div class="panel-heading">
+            <Heading level="h2" size="h5" id="team-heading">
+              Most active members
+            </Heading>
+            <a href="/users" class="panel-link">
+              View all users
+            </a>
+          </div>
+          <ul class="team-list">
+            {team.map((member) => (
+              <li>
+                <Avatar
+                  initials={member.initials}
+                  label={member.name}
+                  type={member.type}
+                  size="2.75rem"
+                  aria-hidden="true"
+                />
+                <span class="team-person">
+                  <span class="team-name">{member.name}</span>
+                  <span class="team-role">{member.role}</span>
+                </span>
+                <span class="team-projects">
+                  {member.projects} {member.projects === 1 ? 'project' : 'projects'}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section class="workspace-panel" aria-labelledby="tasks-heading">
+          <Heading level="h2" size="h5" id="tasks-heading">
+            Your priorities
+          </Heading>
+          <p class="task-summary">
+            <span data-completed-tasks>0</span> of {tasks.length} tasks complete
+          </p>
+          <form data-workspace-tasks autocomplete="off">
+            <ul class="task-list">
+              {tasks.map((task) => (
+                <li>
+                  <label for={task.id}>
+                    <input id={task.id} type="checkbox" name="completed-task" value={task.title} />
+                    <span class="task-title">{task.title}</span>
+                    <span class="task-project">{task.project}</span>
+                  </label>
+                </li>
+              ))}
+            </ul>
+            <Button htmlType="reset" size="sm" variant="outlined">
+              Reset tasks
+            </Button>
+          </form>
+          <div class="task-help">
+            <Tooltip id="workspace-task-help" position="bottom">
+              How tasks work
+              <span slot="tooltip">
+                Check a task to mark it complete. Uncheck it to reopen it, or reset the list to start again.
+              </span>
+            </Tooltip>
+          </div>
+        </section>
+
+        <section class="workspace-panel" aria-labelledby="activity-heading">
+          <Heading level="h2" size="h5" id="activity-heading">
+            Recent activity
+          </Heading>
+          <ul class="activity-list">
+            {activity.map((item) => (
+              <li>
+                <p>
+                  <strong>{item.person}</strong> {item.action}
+                </p>
+                <p class="activity-project">{item.project}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
       </div>
     </div>
-  </section>
+
+    {projects.map((project) => (
+      <Drawer title={project.name} triggerId={`project-${project.id}`}>
+        <div class="project-details">
+          <Badge size="sm" type={project.status === 'In review' ? 'warning' : 'info'}>
+            {project.status}
+          </Badge>
+          <p>{project.description}</p>
+          <dl>
+            <div>
+              <dt>Project lead</dt>
+              <dd>{project.owner}</dd>
+            </div>
+            <div>
+              <dt>Next milestone</dt>
+              <dd>{project.milestone}</dd>
+            </div>
+          </dl>
+          <h3>Next steps</h3>
+          <p>{project.nextStep}</p>
+        </div>
+      </Drawer>
+    ))}
+  </div>
 </DefaultLayout>
 
 <script>
-  const date = new Date()
-  document.querySelector('#current-time').innerHTML = `<em>${date.toDateString()}</em>`
+  import { countUnread, getUnreadState } from '../data/notifications'
+
+  function renderUnreadCount(count = countUnread(getUnreadState())) {
+    const output = document.querySelector<HTMLElement>('[data-unread-count]')
+    if (output) output.textContent = String(count)
+  }
+
+  function setupWorkspace() {
+    renderUnreadCount()
+
+    const workspace = document.querySelector<HTMLElement>('[data-workspace]')
+    const form = workspace?.querySelector<HTMLFormElement>('[data-workspace-tasks]')
+    if (!workspace || !form || form.dataset.initialized) return
+    form.dataset.initialized = 'true'
+
+    const tasks = Array.from(form.querySelectorAll<HTMLInputElement>('input[type="checkbox"]'))
+    const completedCount = workspace.querySelector<HTMLElement>('[data-completed-tasks]')
+
+    function updateCounts() {
+      const completed = tasks.filter((task) => task.checked).length
+      if (completedCount) completedCount.textContent = String(completed)
+    }
+
+    form.addEventListener('change', (event) => {
+      const task = event.target
+      if (!(task instanceof HTMLInputElement) || task.type !== 'checkbox') return
+      updateCounts()
+      if (task.checked) window.toast?.success(`${task.value} completed.`)
+      else window.toast?.info(`${task.value} reopened.`)
+    })
+
+    form.addEventListener('reset', () => {
+      // Native reset restores checkbox values after the reset event has fired.
+      window.setTimeout(updateCounts, 0)
+      window.toast?.info('Tasks reset to the demo list.')
+    })
+
+    updateCounts()
+  }
+
+  setupWorkspace()
+  document.addEventListener('astro:page-load', setupWorkspace)
+  document.addEventListener('astro:after-swap', () => renderUnreadCount())
+  document.addEventListener('notifications:change', (event) =>
+    renderUnreadCount((event as CustomEvent<{ unread: number }>).detail.unread),
+  )
 </script>
+
+<style lang="scss">
+  .workspace-page {
+    display: grid;
+    gap: var(--space-l);
+    inline-size: 100%;
+    max-inline-size: 80rem;
+  }
+
+  :global(main:has(> .workspace-page)) {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+  }
+
+  .workspace-header p {
+    margin-block-start: var(--space-xs);
+  }
+
+  .workspace-header .workspace-date {
+    margin-block: 0 var(--space-2xs);
+  }
+
+  .workspace-date,
+  .demo-note,
+  .chart-summary,
+  .task-summary,
+  .project-footer,
+  .task-project,
+  .activity-project,
+  .team-role,
+  .team-projects,
+  .panel-link {
+    font-size: var(--font-size--1);
+  }
+
+  .quick-links ul,
+  .stats-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: var(--space-s);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .quick-links ul {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+
+    @media (min-width: 48rem) {
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    }
+  }
+
+  .quick-link {
+    --tile-hue: 300;
+
+    display: grid;
+    gap: var(--space-3xs);
+    transition:
+      translate 0.2s ease,
+      box-shadow 0.2s ease;
+    border: 2px solid transparent;
+    border-radius: var(--radius-l);
+    background-color: light-dark(oklch(93% 0.05 var(--tile-hue)), oklch(30% 0.06 var(--tile-hue)));
+    padding: var(--space-m);
+    block-size: 100%;
+    color: light-dark(var(--color-neutral-900), var(--color-neutral-100));
+    text-decoration: none;
+
+    &:hover {
+      translate: 0 -2px;
+      box-shadow: 0 0.5rem 1.25rem -0.75rem light-dark(oklch(30% 0.05 var(--tile-hue)), oklch(5% 0 0));
+      border-color: currentColor;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+
+      &:hover {
+        translate: none;
+      }
+    }
+  }
+
+  :global(.reduce-motion) .quick-link:hover {
+    translate: none;
+  }
+
+  .tone-users {
+    --tile-hue: 315;
+  }
+
+  .tone-projects {
+    --tile-hue: 180;
+  }
+
+  .tone-messages {
+    --tile-hue: 75;
+  }
+
+  .tone-notifications {
+    --tile-hue: 255;
+  }
+
+  :global(.high-contrast) .quick-link {
+    border-color: var(--border-color);
+    background-color: var(--background-color);
+    color: var(--foreground-color);
+  }
+
+  .quick-link-top {
+    display: flex;
+    flex-wrap: wrap-reverse;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-xs);
+    font-weight: 700;
+  }
+
+  .quick-link-icon {
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background-color: color-mix(in oklch, currentColor 10%, transparent);
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+  }
+
+  .quick-link-count,
+  .stat-value {
+    font-weight: 700;
+    font-size: var(--font-size-3);
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stats {
+    display: grid;
+    gap: var(--space-s);
+  }
+
+  .stat {
+    display: grid;
+    align-content: start;
+    gap: var(--space-2xs);
+  }
+
+  .stat-label {
+    font-weight: 700;
+  }
+
+  .stat-change {
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
+    gap: var(--space-3xs);
+    margin-block-start: var(--space-3xs);
+    border-radius: 999px;
+    background-color: light-dark(oklch(93% 0.05 170), oklch(30% 0.05 170));
+    padding: var(--space-3xs) var(--space-xs);
+    font-size: var(--font-size--1);
+  }
+
+  :global(.high-contrast) .stat-change {
+    outline: 1px solid var(--border-color);
+    background-color: transparent;
+  }
+
+  .workspace-grid {
+    display: grid;
+    align-items: start;
+    gap: var(--space-m);
+
+    @media (min-width: 70rem) {
+      grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    }
+  }
+
+  .workspace-column {
+    display: grid;
+    gap: var(--space-m);
+    min-inline-size: 0;
+  }
+
+  .workspace-panel {
+    border: 1px solid var(--border-color-subtle);
+    border-radius: var(--radius-l);
+    padding: var(--space-m);
+    min-inline-size: 0;
+  }
+
+  .panel-heading {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-xs);
+  }
+
+  .chart-summary {
+    margin-block-start: var(--space-xs);
+  }
+
+  .chart {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: var(--space-3xs) var(--space-xs);
+    margin: var(--space-m) 0 0;
+    padding: 0;
+    block-size: 13rem;
+    list-style: none;
+
+    li {
+      display: grid;
+      grid-template-rows: subgrid;
+      grid-template-areas:
+        'value'
+        'bar'
+        'label';
+      grid-row: 1 / -1;
+      align-items: end;
+      justify-items: center;
+      min-inline-size: 0;
+    }
+  }
+
+  .chart-label {
+    grid-area: label;
+    align-self: start;
+    font-size: var(--font-size--1);
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .chart-value {
+    grid-area: value;
+    align-self: end;
+    font-weight: 700;
+    font-size: var(--font-size--1);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .chart-bar {
+    grid-area: bar;
+    border-radius: var(--radius-s) var(--radius-s) 0 0;
+    background-color: light-dark(var(--color-primary-400), var(--color-secondary-200));
+    inline-size: min(100%, 2.5rem);
+    block-size: calc(var(--chart-value) / var(--chart-max) * 100%);
+    min-block-size: 0.25rem;
+  }
+
+  :global(.high-contrast) .chart-bar {
+    background-color: var(--foreground-color);
+  }
+
+  @media (max-width: 30rem) {
+    .chart-label {
+      rotate: 180deg;
+      writing-mode: vertical-rl;
+    }
+  }
+
+  .project-list,
+  .task-list,
+  .activity-list,
+  .team-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    > li {
+      padding-block: var(--space-m);
+    }
+
+    > li + li {
+      border-block-start: 1px solid var(--border-color-subtle);
+    }
+
+    > li:last-child {
+      padding-block-end: 0;
+    }
+  }
+
+  .team-list > li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-s);
+    padding-block: var(--space-s);
+  }
+
+  .team-person {
+    display: grid;
+    flex: 1 1 auto;
+    min-inline-size: 0;
+  }
+
+  .team-name {
+    font-weight: 700;
+  }
+
+  .team-projects {
+    white-space: nowrap;
+  }
+
+  .project-heading,
+  .project-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-xs);
+  }
+
+  .project-heading h3,
+  .project-details h3 {
+    font-weight: 700;
+    font-size: var(--font-size-0);
+    line-height: 1.4;
+  }
+
+  .project-list p,
+  .project-footer {
+    margin-block-start: var(--space-s);
+  }
+
+  .task-summary {
+    margin-block-start: var(--space-xs);
+  }
+
+  .task-list {
+    margin-block-end: var(--space-m);
+
+    label {
+      display: grid;
+      grid-template-columns: 1.25rem minmax(0, 1fr);
+      align-items: start;
+      gap: var(--space-xs);
+      cursor: pointer;
+      min-block-size: var(--target-size-max);
+    }
+
+    input {
+      grid-row: span 2;
+      margin-block-start: 0.2em;
+      inline-size: 1.25rem;
+      block-size: 1.25rem;
+      accent-color: var(--link-color);
+    }
+
+    label:has(input:checked) .task-title {
+      text-decoration: line-through;
+    }
+  }
+
+  .task-project {
+    display: block;
+    grid-column: 2;
+  }
+
+  .task-help {
+    margin-block-start: var(--space-m);
+  }
+
+  .project-details {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-m);
+
+    dl {
+      display: grid;
+      gap: var(--space-m);
+    }
+
+    dt {
+      font-weight: 700;
+    }
+
+    dd {
+      margin-block-start: var(--space-2xs);
+    }
+  }
+</style>

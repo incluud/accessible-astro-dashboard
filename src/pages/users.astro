@@ -1,28 +1,653 @@
 ---
-import DefaultLayout from '../layouts/DefaultLayout.astro'
-import EmpyState from '../components/EmpyState.astro'
-import { Modal } from 'accessible-astro-components'
+import DefaultLayout from '@layouts/DefaultLayout.astro'
+import { Icon } from 'astro-icon/components'
+import {
+  Badge,
+  Button,
+  DataTable,
+  DataTableActions,
+  DataTableBody,
+  DataTableCell,
+  DataTableColumn,
+  DataTableHeader,
+  DataTableInfo,
+  DataTablePagination,
+  DataTableRow,
+  DataTableSearch,
+  Drawer,
+  Heading,
+  Input,
+} from 'accessible-astro-components'
+
+const users = [
+  {
+    id: 'USR-1001',
+    name: 'Kathryn Murphy',
+    email: 'kathryn@northstar.example',
+    role: 'Admin',
+    status: 'Active',
+    statusType: 'success',
+    projects: 3,
+    lastActive: '2026-11-25',
+  },
+  {
+    id: 'USR-1002',
+    name: 'Floyd Miles',
+    email: 'floyd@northstar.example',
+    role: 'Project lead',
+    status: 'Active',
+    statusType: 'success',
+    projects: 2,
+    lastActive: '2026-11-24',
+  },
+  {
+    id: 'USR-1003',
+    name: 'Courtney Henry',
+    email: 'courtney@northstar.example',
+    role: 'Designer',
+    status: 'Active',
+    statusType: 'success',
+    projects: 3,
+    lastActive: '2026-11-23',
+  },
+  {
+    id: 'USR-1004',
+    name: 'Cody Fisher',
+    email: 'cody@northstar.example',
+    role: 'Guest',
+    status: 'Deactivated',
+    statusType: 'error',
+    projects: 0,
+    lastActive: '2026-11-10',
+  },
+  {
+    id: 'USR-1005',
+    name: 'Darlene Robertson',
+    email: 'darlene@northstar.example',
+    role: 'Project lead',
+    status: 'Active',
+    statusType: 'success',
+    projects: 2,
+    lastActive: '2026-11-21',
+  },
+  {
+    id: 'USR-1006',
+    name: 'Albert Flores',
+    email: 'albert@northstar.example',
+    role: 'Designer',
+    status: 'Active',
+    statusType: 'success',
+    projects: 3,
+    lastActive: '2026-11-20',
+  },
+  {
+    id: 'USR-1007',
+    name: 'Devon Lane',
+    email: 'devon@northstar.example',
+    role: 'Guest',
+    status: 'Invited',
+    statusType: 'warning',
+    projects: 0,
+    lastActive: null,
+  },
+  {
+    id: 'USR-1008',
+    name: 'Darrell Steward',
+    email: 'darrell@northstar.example',
+    role: 'Admin',
+    status: 'Active',
+    statusType: 'success',
+    projects: 3,
+    lastActive: '2026-11-18',
+  },
+  {
+    id: 'USR-1009',
+    name: 'Savannah Nguyen',
+    email: 'savannah@northstar.example',
+    role: 'Project lead',
+    status: 'Active',
+    statusType: 'success',
+    projects: 3,
+    lastActive: '2026-11-17',
+  },
+  {
+    id: 'USR-1010',
+    name: 'Arlene McCoy',
+    email: 'arlene@northstar.example',
+    role: 'Guest',
+    status: 'Deactivated',
+    statusType: 'error',
+    projects: 0,
+    lastActive: '2026-11-10',
+  },
+  {
+    id: 'USR-1011',
+    name: 'Leslie Alexander',
+    email: 'leslie@northstar.example',
+    role: 'Designer',
+    status: 'Active',
+    statusType: 'success',
+    projects: 2,
+    lastActive: '2026-11-15',
+  },
+  {
+    id: 'USR-1012',
+    name: 'Brooklyn Simmons',
+    email: 'brooklyn@northstar.example',
+    role: 'Guest',
+    status: 'Invited',
+    statusType: 'warning',
+    projects: 0,
+    lastActive: null,
+  },
+  {
+    id: 'USR-1013',
+    name: 'Theresa Webb',
+    email: 'theresa@northstar.example',
+    role: 'Project lead',
+    status: 'Active',
+    statusType: 'success',
+    projects: 1,
+    lastActive: '2026-11-25',
+  },
+  {
+    id: 'USR-1014',
+    name: 'Marvin McKinney',
+    email: 'marvin@northstar.example',
+    role: 'Designer',
+    status: 'Active',
+    statusType: 'success',
+    projects: 2,
+    lastActive: '2026-11-24',
+  },
+  {
+    id: 'USR-1015',
+    name: 'Ronald Richards',
+    email: 'ronald@northstar.example',
+    role: 'Guest',
+    status: 'Deactivated',
+    statusType: 'error',
+    projects: 0,
+    lastActive: '2026-11-10',
+  },
+  {
+    id: 'USR-1016',
+    name: 'Annette Black',
+    email: 'annette@northstar.example',
+    role: 'Admin',
+    status: 'Active',
+    statusType: 'success',
+    projects: 3,
+    lastActive: '2026-11-22',
+  },
+  {
+    id: 'USR-1017',
+    name: 'Kristin Watson',
+    email: 'kristin@northstar.example',
+    role: 'Project lead',
+    status: 'Invited',
+    statusType: 'warning',
+    projects: 0,
+    lastActive: null,
+  },
+  {
+    id: 'USR-1018',
+    name: 'Guy Hawkins',
+    email: 'guy@northstar.example',
+    role: 'Designer',
+    status: 'Active',
+    statusType: 'success',
+    projects: 3,
+    lastActive: '2026-11-20',
+  },
+  {
+    id: 'USR-1019',
+    name: 'Cameron Williamson',
+    email: 'cameron@northstar.example',
+    role: 'Admin',
+    status: 'Active',
+    statusType: 'success',
+    projects: 3,
+    lastActive: '2026-11-19',
+  },
+  {
+    id: 'USR-1020',
+    name: 'Bessie Cooper',
+    email: 'bessie@northstar.example',
+    role: 'Project lead',
+    status: 'Invited',
+    statusType: 'warning',
+    projects: 0,
+    lastActive: null,
+  },
+  {
+    id: 'USR-1021',
+    name: 'Wade Warren',
+    email: 'wade@northstar.example',
+    role: 'Designer',
+    status: 'Active',
+    statusType: 'success',
+    projects: 3,
+    lastActive: '2026-11-17',
+  },
+  {
+    id: 'USR-1022',
+    name: 'Jenny Wilson',
+    email: 'jenny@northstar.example',
+    role: 'Guest',
+    status: 'Deactivated',
+    statusType: 'error',
+    projects: 0,
+    lastActive: '2026-11-10',
+  },
+  {
+    id: 'USR-1023',
+    name: 'Robert Fox',
+    email: 'robert@northstar.example',
+    role: 'Project lead',
+    status: 'Active',
+    statusType: 'success',
+    projects: 2,
+    lastActive: '2026-11-15',
+  },
+  {
+    id: 'USR-1024',
+    name: 'Esther Howard',
+    email: 'esther@northstar.example',
+    role: 'Designer',
+    status: 'Active',
+    statusType: 'success',
+    projects: 3,
+    lastActive: '2026-11-14',
+  },
+  {
+    id: 'USR-1025',
+    name: 'Jacob Jones',
+    email: 'jacob@northstar.example',
+    role: 'Guest',
+    status: 'Invited',
+    statusType: 'warning',
+    projects: 0,
+    lastActive: null,
+  },
+  {
+    id: 'USR-1026',
+    name: 'Jane Cooper',
+    email: 'jane@northstar.example',
+    role: 'Admin',
+    status: 'Active',
+    statusType: 'success',
+    projects: 3,
+    lastActive: '2026-11-24',
+  },
+  {
+    id: 'USR-1027',
+    name: 'Ralph Edwards',
+    email: 'ralph@northstar.example',
+    role: 'Project lead',
+    status: 'Active',
+    statusType: 'success',
+    projects: 3,
+    lastActive: '2026-11-23',
+  },
+  {
+    id: 'USR-1028',
+    name: 'Megan Foster',
+    email: 'megan@northstar.example',
+    role: 'Guest',
+    status: 'Deactivated',
+    statusType: 'error',
+    projects: 0,
+    lastActive: '2026-11-10',
+  },
+  {
+    id: 'USR-1029',
+    name: 'Jerome Bell',
+    email: 'jerome@northstar.example',
+    role: 'Designer',
+    status: 'Active',
+    statusType: 'success',
+    projects: 2,
+    lastActive: '2026-11-21',
+  },
+  {
+    id: 'USR-1030',
+    name: 'Eleanor Pena',
+    email: 'eleanor@northstar.example',
+    role: 'Project lead',
+    status: 'Invited',
+    statusType: 'warning',
+    projects: 0,
+    lastActive: null,
+  },
+  {
+    id: 'USR-1031',
+    name: 'Corey Jackson',
+    email: 'corey@northstar.example',
+    role: 'Admin',
+    status: 'Active',
+    statusType: 'success',
+    projects: 3,
+    lastActive: '2026-11-19',
+  },
+  {
+    id: 'USR-1032',
+    name: 'Dianne Russell',
+    email: 'dianne@northstar.example',
+    role: 'Designer',
+    status: 'Active',
+    statusType: 'success',
+    projects: 2,
+    lastActive: '2026-11-18',
+  },
+  {
+    id: 'USR-1033',
+    name: 'Sophie Turner',
+    email: 'sophie@northstar.example',
+    role: 'Guest',
+    status: 'Deactivated',
+    statusType: 'error',
+    projects: 0,
+    lastActive: '2026-11-10',
+  },
+  {
+    id: 'USR-1034',
+    name: 'Miles Carter',
+    email: 'miles@northstar.example',
+    role: 'Project lead',
+    status: 'Active',
+    statusType: 'success',
+    projects: 1,
+    lastActive: '2026-11-16',
+  },
+  {
+    id: 'USR-1035',
+    name: 'Nina Patel',
+    email: 'nina@northstar.example',
+    role: 'Designer',
+    status: 'Invited',
+    statusType: 'warning',
+    projects: 0,
+    lastActive: null,
+  },
+  {
+    id: 'USR-1036',
+    name: 'Owen Brooks',
+    email: 'owen@northstar.example',
+    role: 'Guest',
+    status: 'Active',
+    statusType: 'success',
+    projects: 3,
+    lastActive: '2026-11-14',
+  },
+]
+
+const getStatusIcon = (status: string) => {
+  switch (status) {
+    case 'Active':
+      return 'lucide:check'
+    case 'Invited':
+      return 'lucide:clock-3'
+    case 'Deactivated':
+      return 'lucide:circle-slash'
+    default:
+      return 'lucide:circle'
+  }
+}
+
+const pageSize = 12
+const totalEntries = users.length
+const requestedPage = Number(Astro.url.searchParams.get('page') ?? '1')
+const currentPage = Number.isFinite(requestedPage) ? Math.max(1, Math.floor(requestedPage)) : 1
+
+const pageUsers = users
+  .slice()
+  .sort((a, b) => a.name.localeCompare(b.name))
+  .map((user) => ({
+    ...user,
+    statusIcon: getStatusIcon(user.status),
+    lastActiveLabel: user.lastActive
+      ? new Date(`${user.lastActive}T12:00:00Z`).toLocaleDateString('en-US', {
+          month: 'short',
+          day: '2-digit',
+          year: 'numeric',
+          timeZone: 'UTC',
+        })
+      : 'Not yet',
+  }))
 ---
 
-<DefaultLayout title="Users">
-  <section>
-    <h1>Users</h1><br>
-    <p class="size-20">Lorem ipsum dolor sit amet.</p>
-  </section>
-  <section class="margin-32">
-    <div class="space-content">
-      <h2>Users overview</h2>
-      <EmpyState>
-        You haven't added any users yet. Start by adding some.
-      </EmpyState>
-      <button id="modal-trigger" class="button color-secondary">Add your first user</button>
-      <Modal
-        triggerId="modal-trigger"
-        title="Add user"
-        closeText="Cancel"
+<DefaultLayout title="Users | Northstar Studio">
+  <div class="users-page px-4 py-8">
+    <Heading level="h1" size="h4">
+      Users
+    </Heading>
+    <p class="mt-2">Manage team members, workspace roles, and project involvement at Northstar Studio.</p>
+    <p class="demo-note mt-2">Demo workspace. Explore the sample team with search, sorting, and member details.</p>
+
+    <div class="mt-6">
+      <DataTable
+        id="northstar-users"
+        caption="Northstar Studio team members"
+        captionHidden={true}
+        pageSize={pageSize}
+        initialPage={currentPage}
+        style="--data-table-min-width: 76rem"
       >
-        <p>You can use this component to include a form that adds a new user to the list.</p>
-      </Modal>
+        <DataTableSearch
+          slot="search"
+          id="users-search"
+          label="Search team members"
+          placeholder="Search name, email, role, or status..."
+          aria-controls="northstar-users"
+        />
+
+        <DataTableHeader>
+          <DataTableColumn sortable sorted="ascending" width="17%">
+            Name
+          </DataTableColumn>
+          <DataTableColumn sortable width="24%">
+            Email
+          </DataTableColumn>
+          <DataTableColumn sortable width="12%">
+            Role
+          </DataTableColumn>
+          <DataTableColumn sortable numeric sortKey="projects" width="10%">
+            Projects
+          </DataTableColumn>
+          <DataTableColumn sortable sortKey="last-active" width="12%">
+            Last active
+          </DataTableColumn>
+          <DataTableColumn sortable width="12%">
+            Status
+          </DataTableColumn>
+          <DataTableColumn class="data-table__column--actions" width="13%">
+            Actions
+          </DataTableColumn>
+        </DataTableHeader>
+
+        <DataTableBody>
+          {pageUsers.map((user) => (
+            <DataTableRow>
+              <DataTableCell as="th" scope="row" sortValue={user.name}>
+                {user.name}
+              </DataTableCell>
+              <DataTableCell>{user.email}</DataTableCell>
+              <DataTableCell>{user.role}</DataTableCell>
+              <DataTableCell numeric sortKey="projects" sortValue={user.projects}>
+                {user.projects}
+              </DataTableCell>
+              <DataTableCell sortKey="last-active" sortValue={user.lastActive ?? ''}>
+                {user.lastActiveLabel}
+              </DataTableCell>
+              <DataTableCell>
+                <Badge type={user.statusType} size="sm" isPill={true}>
+                  <Icon aria-hidden="true" name={user.statusIcon} size="0.8rem" />
+                  {user.status}
+                </Badge>
+              </DataTableCell>
+              <DataTableActions>
+                <Button
+                  size="sm"
+                  variant="outlined"
+                  type="default"
+                  ariaLabel={`View details for ${user.name}`}
+                  data-user-details
+                  data-user-id={user.id}
+                  data-user-name={user.name}
+                  data-user-email={user.email}
+                  data-user-role={user.role}
+                  data-user-projects={user.projects}
+                  data-user-last-active={user.lastActiveLabel}
+                  data-user-status={user.status}
+                  style={{ padding: '4px 12px' }}
+                >
+                  View details
+                </Button>
+              </DataTableActions>
+            </DataTableRow>
+          ))}
+        </DataTableBody>
+
+        <DataTableInfo
+          slot="info"
+          start={totalEntries ? 1 : 0}
+          end={Math.min(pageSize, totalEntries)}
+          total={totalEntries}
+          template="Showing {start} to {end} of {total} team members"
+        />
+        <DataTablePagination client slot="footer" ariaLabel="Users table pagination" />
+      </DataTable>
     </div>
-  </section>
+
+    <button id="user-details-drawer-trigger" type="button" hidden aria-hidden="true" tabindex="-1"></button>
+
+    <Drawer
+      class="user-details-drawer"
+      title="Team member details"
+      triggerId="user-details-drawer-trigger"
+      closeText="Close team member details"
+    >
+      <p class="user-details-intro">Workspace access and project involvement for this team member.</p>
+      <div class="user-details-fields">
+        <Input
+          id="drawer-user-id"
+          name="drawer-user-id"
+          label="Member ID"
+          readonly={true}
+          autocomplete="off"
+          data-user-drawer-field="id"
+        />
+        <Input
+          id="drawer-user-name"
+          name="drawer-user-name"
+          label="Name"
+          readonly={true}
+          autocomplete="off"
+          data-user-drawer-field="name"
+        />
+        <Input
+          id="drawer-user-email"
+          name="drawer-user-email"
+          label="Email"
+          type="email"
+          readonly={true}
+          autocomplete="off"
+          data-user-drawer-field="email"
+        />
+        <Input
+          id="drawer-user-role"
+          name="drawer-user-role"
+          label="Role"
+          readonly={true}
+          autocomplete="off"
+          data-user-drawer-field="role"
+        />
+        <Input
+          id="drawer-user-projects"
+          name="drawer-user-projects"
+          label="Projects"
+          readonly={true}
+          autocomplete="off"
+          inputmode="numeric"
+          data-user-drawer-field="projects"
+        />
+        <Input
+          id="drawer-user-last-active"
+          name="drawer-user-last-active"
+          label="Last active"
+          readonly={true}
+          autocomplete="off"
+          data-user-drawer-field="last-active"
+        />
+        <Input
+          id="drawer-user-status"
+          name="drawer-user-status"
+          label="Status"
+          readonly={true}
+          autocomplete="off"
+          data-user-drawer-field="status"
+        />
+      </div>
+    </Drawer>
+  </div>
 </DefaultLayout>
+
+<script>
+  function setupUserDetails() {
+    const page = document.querySelector<HTMLElement>('.users-page')
+    const drawer = page?.querySelector<HTMLDialogElement>('.user-details-drawer')
+    const trigger = page?.querySelector<HTMLButtonElement>('#user-details-drawer-trigger')
+    if (!page || !drawer || !trigger || page.dataset.detailsInitialized) return
+    page.dataset.detailsInitialized = 'true'
+
+    let detailsButton: HTMLButtonElement | null = null
+    page.addEventListener('click', (event) => {
+      if (!(event.target instanceof Element)) return
+      const button = event.target.closest<HTMLButtonElement>('[data-user-details]')
+      if (!button) return
+      detailsButton = button
+      drawer.querySelectorAll<HTMLInputElement>('[data-user-drawer-field]').forEach((field) => {
+        field.value = button.getAttribute(`data-user-${field.dataset.userDrawerField}`) ?? ''
+      })
+      trigger.click()
+    })
+
+    drawer.addEventListener('close', () => {
+      detailsButton?.focus()
+      detailsButton = null
+    })
+  }
+
+  setupUserDetails()
+  document.addEventListener('astro:page-load', setupUserDetails)
+</script>
+
+<style>
+  .users-page {
+    inline-size: 100%;
+  }
+
+  :global(main:has(> .users-page)) {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+  }
+
+  .demo-note {
+    font-size: var(--font-size--1);
+  }
+
+  .user-details-intro {
+    margin-block-end: var(--space-m);
+    color: light-dark(var(--color-neutral-700), var(--color-neutral-300));
+  }
+
+  .user-details-fields {
+    display: grid;
+    gap: var(--space-s);
+  }
+
+  :global(.user-details-drawer input[readonly]) {
+    background-color: light-dark(var(--color-neutral-200), var(--color-neutral-800));
+  }
+</style>

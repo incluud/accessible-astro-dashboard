@@ -1,166 +1,88 @@
 ---
-import '../assets/scss/globals.scss'
-import Navigation from '../components/Navigation.astro'
-import { DarkMode, SkipLinks } from 'accessible-astro-components'
-import { Icon } from 'astro-icon'
+import '../styles/tailwind.css'
+import '../assets/scss/index.scss'
+import SiteMeta from '@components/SiteMeta.astro'
+import Navigation from '@components/Navigation.astro'
+import { DarkMode, HighContrast, ReducedMotion, SkipLink, ToastProvider } from 'accessible-astro-components'
+import { ClientRouter } from 'astro:transitions'
+import type { ImageMetadata } from 'astro'
+import themeConfig from '@theme-config'
 
-const {title} = Astro.props
-let subtitle = 'Accessible Astro Dashboard'
+interface Props {
+  title?: string
+  description?: string
+  url?: string
+  image?: ImageMetadata | string | null
+  author?: string
+}
+
+const {
+  title = themeConfig.seo.title,
+  description = themeConfig.seo.description ?? '',
+  url = Astro.url.href,
+  image = themeConfig.seo.image ?? null,
+  author = themeConfig.seo.author ?? '',
+} = Astro.props
+
+const isLoginPage = Astro.url.pathname === '/login'
 ---
 
 <html lang="en" dir="ltr">
   <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
     <!-- favicon -->
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
-    <!-- google fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+    <style
+      define:vars={{
+        brandPrimary: themeConfig.colors.primary,
+        brandSecondary: themeConfig.colors.secondary,
+        brandNeutral: themeConfig.colors.neutral,
+        brandOutline: themeConfig.colors.outline,
+      }}
+    >
+      :global(:root) {
+        --brand-primary: var(--brandPrimary);
+        --brand-secondary: var(--brandSecondary);
+        --brand-neutral: var(--brandNeutral);
+        --brand-outline: var(--brandOutline);
+      }
+    </style>
 
-    <!-- open graph -->
-    <meta property="og:title" content="Accessible Astro Dashboard">
-    <meta property="og:description" content="An Accessible Dashboard Theme for Astro including a login page, a dashboard page and several other pages and components.">
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="https://dashboard.accessible-astro.dev">
-    <meta property="og:image" content="/social-preview-image.png">
+    <SiteMeta title={title} description={description} url={url} image={image} author={author} />
 
-    <!-- page title -->
-    <title>{title} - {subtitle}</title>
+    <!-- Enable Astro View Transitions for all browsers -->
+    <ClientRouter />
   </head>
-  <body>
-    <header>
-      <SkipLinks />
-    </header>
-    <div class="ui-controls">
+  <body class={!isLoginPage ? 'flex flex-col md:gap-8 md:flex-row' : ''}>
+    <SkipLink />
+    <!-- Hidden preference controllers provide the global APIs used by the launcher switches -->
+    <div hidden>
       <DarkMode />
+      <HighContrast />
+      <ReducedMotion />
     </div>
-    <div class="admin-interface">
-      <Navigation>
-        <li class="menu-item">
-          <a href="/">
-            <Icon pack="majesticons" name="home-line" /> 
-            <span class="sr-only">Dashboard</span>
-          </a>
-        </li>
-        <li class="menu-item">
-          <a href="/products/">
-            <Icon pack="majesticons" name="shopping-cart-line" /> 
-            <span class="sr-only">Products</span>
-          </a>
-        </li>
-        <li class="menu-item">
-          <a href="/users/">
-            <Icon pack="majesticons" name="users-line" /> 
-            <span class="sr-only">Users</span>
-          </a>
-        </li>
-        <li class="menu-item">
-          <a href="/messages/">
-            <Icon pack="majesticons" name="messages-line" /> 
-            <span class="sr-only">Messages</span>
-          </a>
-        </li>
-        <li class="menu-item">
-          <a href="/media/">
-            <Icon pack="majesticons" name="image-line" /> 
-            <span class="sr-only">Media</span>
-          </a>
-        </li>
-      </Navigation>    
-      <main id="main-content">
-        <slot />
-      </main>
-    </div>
+    {!isLoginPage && <Navigation isFloating={true} />}
+    <main id="main-content" tabindex="-1" transition:animate="fade">
+      <slot />
+    </main>
+    <ToastProvider position="bottom-right" duration={5000} maxToasts={3} />
   </body>
 </html>
 
 <script>
-  let isLoggedIn = await localStorage.getItem('isLoggedIn')
+  // ClientRouter replaces the focused element on navigation, so move focus to the new main content
+  let isInitialLoad = true
 
-  if (isLoggedIn === null) {
-    window.location.href = '/login'
-  }
+  document.addEventListener('astro:page-load', () => {
+    if (isInitialLoad) {
+      isInitialLoad = false
+      return
+    }
+
+    if (window.location.hash) return
+    document.querySelector<HTMLElement>('#main-content')?.focus({ preventScroll: true })
+  })
 </script>
-
-<style lang="scss">
-  @use '../assets/scss/base/breakpoint' as *;
-
-  .ui-controls {
-    position: absolute;
-    top: 1rem;
-    right: 3.5rem;
-
-    @include breakpoint(medium) {
-      right: 1.15rem;
-    }
-  }
-
-  .admin-interface {
-    @include breakpoint(medium) {
-      display: grid;
-      grid-template-columns: 1fr auto;
-    }
-
-    main {
-      padding: 2rem;
-
-      @include breakpoint(medium) {
-        margin-left: 60px;
-        padding: 6rem;
-      }
-    }
-  }
-</style>
-
-<style lang="scss" is:global>
-  @use "../assets/scss/base/breakpoint" as *;
-  @use "../assets/scss/base/outline" as *;
-
-  .darkmode-toggle {
-    padding: 0;
-    border: none;
-
-    svg {
-      width: 25px;
-
-      @include breakpoint(medium) {
-        width: 30px;
-        
-        path {
-          fill: var(--secondary-500);
-        }
-      }
-    
-      path {
-        transition: fill 0.2s ease-in-out;
-      }
-    }
-
-    &:hover {
-      svg path {
-        fill: var(--primary-400);
-      }
-    }
-
-    &:focus {
-      @include outline;
-    }
-  }
-
-  .darkmode .darkmode-toggle {
-    svg path {
-      fill: var(--secondary-100);
-    }
-
-    &:hover {
-      svg path {
-        fill: var(--primary-400);
-      }
-    }
-  }
-</style>

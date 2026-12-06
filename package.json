@@ -1,21 +1,84 @@
 {
   "name": "accessible-astro-dashboard",
   "description": "An Accessible Dashboard Theme for Astro including a login page, a dashboard page and several other pages and components.",
-  "version": "1.1.4",
-  "author": "Mark Teekman",
-  "homepage": "https://accessible-astro.dev",
+  "version": "2.0.0",
+  "author": "Incluud",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=24.22.3",
+    "npm": ">=11.17.0"
+  },
+  "homepage": "https://accessible-astro-dashboard.incluud.dev/",
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
     "build": "astro build",
-    "preview": "astro preview"
+    "preview": "cd scripts && netlify serve --cwd ..",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "astro check",
+    "test:deps": "node packages/qa/scripts/check-unused-deps.mjs .",
+    "test:a11y": "node packages/qa/scripts/a11y-scan.mjs"
   },
-  "dependencies": {
-    "accessible-astro-components": "^1.5.7",
-    "astro-icon": "^0.7.3"
+  "keywords": [
+    "astro",
+    "astro-component",
+    "astro-components",
+    "accessible",
+    "accessibility",
+    "a11y",
+    "wcag",
+    "responsive",
+    "ui-library",
+    "ui-components",
+    "dashboard",
+    "login",
+    "ssr"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/incluud/accessible-astro-dashboard.git"
+  },
+  "bugs": {
+    "url": "https://github.com/incluud/accessible-astro-dashboard/issues"
   },
   "devDependencies": {
-    "astro": "^1.4.4",
-    "sass": "^1.49.9"
-  }
+    "@astrojs/mdx": "^8.1.6",
+    "@astrojs/netlify": "^8.2.14",
+    "@eslint/js": "^10.0.1",
+    "@iconify-json/lucide": "^1.2.164",
+    "@typescript-eslint/eslint-plugin": "^8.74.0",
+    "@typescript-eslint/parser": "^8.74.0",
+    "astro": "^7.4.14",
+    "astro-eslint-parser": "^3.2.0",
+    "astro-icon": "^1.2.0",
+    "eslint": "^10.16.0",
+    "eslint-plugin-astro": "^3.2.3",
+    "eslint-plugin-jsx-a11y-x": "^0.2.1",
+    "globals": "^17.15.0",
+    "netlify-cli": "^27.23.0",
+    "prettier": "^3.10.2",
+    "prettier-plugin-astro": "^1.1.2",
+    "prettier-plugin-css-order": "^2.2.0",
+    "prettier-plugin-tailwindcss": "^0.8.1",
+    "sass": "^1.108.2",
+    "tailwindcss": "^4.3.5"
+  },
+  "dependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "accessible-astro-components": "^5.9.0",
+    "accessible-astro-launcher": "^2.0.1"
+  },
+  "allowScripts": {
+    "esbuild@0.28.1": true,
+    "fsevents@2.3.3": true,
+    "@parcel/watcher@2.5.1": true,
+    "netlify-cli@27.23.0": true,
+    "unix-dgram@2.0.7": true
+  },
+  "workspaces": [
+    "packages/*"
+  ]
 }

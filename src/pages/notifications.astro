@@ -1,0 +1,358 @@
+---
+import DefaultLayout from '@layouts/DefaultLayout.astro'
+import { Badge, Button, Heading } from 'accessible-astro-components'
+import { Icon } from 'astro-icon/components'
+import { defaultUnreadCount, notifications } from '../data/notifications'
+
+const icons = {
+  mention: 'lucide:at-sign',
+  assignment: 'lucide:clipboard-check',
+  comment: 'lucide:message-square',
+  update: 'lucide:flag',
+  member: 'lucide:user-plus',
+}
+
+const filters = [
+  { value: 'all', label: 'All' },
+  { value: 'unread', label: 'Unread' },
+  { value: 'mention', label: 'Mentions' },
+]
+---
+
+<DefaultLayout title="Notifications | Northstar Studio">
+  <div class="notifications-page px-4 py-8" data-notifications>
+    <header>
+      <Heading level="h1" size="h4">
+        Notifications
+      </Heading>
+      <p class="mt-2">Mentions, assignments, and project updates from the Northstar Studio team.</p>
+      <p class="demo-note mt-2">Demo workspace. Read status resets when you close this browser tab.</p>
+    </header>
+
+    <div class="notifications-toolbar">
+      <div class="filters" role="group" aria-label="Filter notifications">
+        {filters.map((filter) => (
+          <button type="button" aria-pressed={filter.value === 'all' ? 'true' : 'false'} data-filter={filter.value}>
+            {filter.label}
+          </button>
+        ))}
+      </div>
+      <Button variant="outlined" size="sm" data-mark-all aria-disabled={String(defaultUnreadCount === 0)}>
+        <Icon name="lucide:check-check" size="1.25rem" aria-hidden="true" />
+        Mark all as read
+      </Button>
+    </div>
+
+    <p class="notifications-summary" role="status" data-summary>
+      {notifications.length} notifications, {defaultUnreadCount} unread
+    </p>
+
+    <ul class="notification-list" aria-label="Notifications">
+      {notifications.map((item) => (
+        <li class="notification-item" data-id={item.id} data-type={item.type} data-unread={String(item.unread)}>
+          <span class="notification-icon" aria-hidden="true">
+            <Icon name={icons[item.type]} size="1.25rem" />
+          </span>
+          <div class="notification-content">
+            <p>
+              <span class="unread-label" hidden={!item.unread}>
+                <Badge size="sm" type="info">
+                  Unread
+                </Badge>
+              </span>
+              <strong>{item.person}</strong> {item.message}
+            </p>
+            <p class="notification-meta">
+              {item.project} · <time datetime={item.datetime}>{item.time}</time>
+            </p>
+          </div>
+          {/* Adjacent spans keep the accessible name free of a stray space before the comma */}
+          <!-- prettier-ignore -->
+          <Button variant="outlined" size="sm" class="notification-toggle" data-toggle>
+            <span data-toggle-label>{item.unread ? 'Mark as read' : 'Mark as unread'}</span><span class="sr-only">{`, ${item.person}, ${item.project}, ${item.time}`}</span>
+          </Button>
+        </li>
+      ))}
+    </ul>
+
+    <div class="notifications-empty" hidden data-empty>
+      <div class="empty-icon" aria-hidden="true">
+        <Icon name="lucide:bell-ring" size="3rem" />
+      </div>
+      <Heading level="h2" size="h5">
+        You're all caught up
+      </Heading>
+      <p data-empty-message>No unread notifications. New mentions and updates will show up here.</p>
+    </div>
+  </div>
+</DefaultLayout>
+
+<script>
+  import { countUnread, getUnreadState, saveUnreadState } from '../data/notifications'
+
+  function setupNotifications() {
+    const page = document.querySelector<HTMLElement>('[data-notifications]')
+    if (!page || page.dataset.initialized) return
+    page.dataset.initialized = 'true'
+
+    const state = getUnreadState()
+    const items = Array.from(page.querySelectorAll<HTMLLIElement>('.notification-item'))
+    const filterButtons = Array.from(page.querySelectorAll<HTMLButtonElement>('[data-filter]'))
+    const markAll = page.querySelector<HTMLButtonElement>('[data-mark-all]')!
+    const summary = page.querySelector<HTMLElement>('[data-summary]')!
+    const list = page.querySelector<HTMLElement>('.notification-list')!
+    const empty = page.querySelector<HTMLElement>('[data-empty]')!
+    const emptyMessage = page.querySelector<HTMLElement>('[data-empty-message]')!
+    let activeFilter = 'all'
+
+    const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`
+
+    function renderItem(item: HTMLLIElement) {
+      const isUnread = state[item.dataset.id!]
+      item.dataset.unread = String(isUnread)
+      item.querySelector<HTMLElement>('.unread-label')!.hidden = !isUnread
+      item.querySelector<HTMLElement>('[data-toggle-label]')!.textContent = isUnread ? 'Mark as read' : 'Mark as unread'
+    }
+
+    function matchesFilter(item: HTMLLIElement) {
+      if (activeFilter === 'unread') return state[item.dataset.id!]
+      if (activeFilter === 'mention') return item.dataset.type === 'mention'
+      return true
+    }
+
+    function updateSummary() {
+      const unread = countUnread(state)
+      const visible = items.filter((item) => !item.hidden)
+      const unreadVisible = visible.filter((item) => state[item.dataset.id!]).length
+      let next = `${plural(visible.length, 'notification')}, ${unread} unread`
+
+      // Read items stay visible in the Unread filter until it is reapplied, so count unread items only
+      if (activeFilter === 'unread') next = plural(unreadVisible, 'unread notification')
+      else if (activeFilter === 'mention') next = `${plural(visible.length, 'mention')}, ${unreadVisible} unread`
+
+      // Only write changes so the live region doesn't repeat itself
+      if (summary.textContent?.trim() !== next) summary.textContent = next
+
+      markAll.setAttribute('aria-disabled', String(unread === 0))
+    }
+
+    // Filters only rerun on filter changes, so an item never disappears while it has focus
+    function applyFilter() {
+      items.forEach((item) => (item.hidden = !matchesFilter(item)))
+      const hasVisible = items.some((item) => !item.hidden)
+      list.hidden = !hasVisible
+      empty.hidden = hasVisible
+      emptyMessage.textContent =
+        activeFilter === 'mention'
+          ? 'No mentions yet. When a teammate mentions you, it will show up here.'
+          : 'No unread notifications. New mentions and updates will show up here.'
+      updateSummary()
+    }
+
+    filterButtons.forEach((button) => {
+      button.addEventListener('click', () => {
+        activeFilter = button.dataset.filter!
+        filterButtons.forEach((other) => other.setAttribute('aria-pressed', String(other === button)))
+        applyFilter()
+      })
+    })
+
+    items.forEach((item) => {
+      item.querySelector<HTMLButtonElement>('[data-toggle]')!.addEventListener('click', () => {
+        state[item.dataset.id!] = !state[item.dataset.id!]
+        renderItem(item)
+        saveUnreadState(state)
+        updateSummary()
+      })
+    })
+
+    markAll.addEventListener('click', () => {
+      if (countUnread(state) === 0) return
+      Object.keys(state).forEach((id) => (state[id] = false))
+      items.forEach(renderItem)
+      saveUnreadState(state)
+      applyFilter()
+    })
+
+    items.forEach(renderItem)
+    applyFilter()
+  }
+
+  setupNotifications()
+  document.addEventListener('astro:page-load', setupNotifications)
+</script>
+
+<style lang="scss">
+  .notifications-page {
+    inline-size: 100%;
+    max-inline-size: 80rem;
+  }
+
+  :global(main:has(> .notifications-page)) {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+  }
+
+  .demo-note,
+  .notifications-summary,
+  .notification-meta {
+    font-size: var(--font-size--1);
+  }
+
+  .notifications-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-s);
+    margin-block-start: var(--space-l);
+  }
+
+  .filters {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: var(--space-3xs);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-l);
+    padding: var(--space-3xs);
+
+    button {
+      border: 1px solid transparent;
+      border-radius: var(--radius-m);
+      padding-inline: var(--space-s);
+      min-block-size: var(--target-size-max);
+      color: var(--foreground-color);
+      font-weight: 500;
+
+      @media (prefers-reduced-motion: no-preference) {
+        transition: background-color var(--animation-speed-fast) var(--cubic-bezier);
+      }
+
+      &:hover {
+        background-color: light-dark(var(--color-neutral-200), var(--color-neutral-800));
+      }
+
+      &[aria-pressed='true'] {
+        border-color: var(--foreground-color);
+        background-color: var(--foreground-color);
+        color: var(--background-color);
+      }
+    }
+  }
+
+  :global([data-mark-all][aria-disabled='true']) {
+    translate: none;
+    opacity: 0.6;
+    cursor: not-allowed;
+    text-decoration-color: transparent;
+  }
+
+  .notifications-summary {
+    margin-block-start: var(--space-m);
+  }
+
+  .notification-list {
+    margin-block-start: var(--space-s);
+    border: 1px solid var(--border-color-subtle);
+    border-radius: var(--radius-s);
+    padding: 0;
+    list-style: none;
+  }
+
+  .notification-item {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-s);
+    padding: var(--space-m);
+
+    & + & {
+      border-block-start: 1px solid var(--border-color-subtle);
+    }
+
+    &[data-unread='true'] {
+      box-shadow: inset 4px 0 0 var(--link-color);
+      background-color: light-dark(var(--color-neutral-200), var(--color-neutral-800));
+    }
+
+    &:first-child {
+      border-start-start-radius: inherit;
+      border-start-end-radius: inherit;
+    }
+
+    &:last-child {
+      border-end-start-radius: inherit;
+      border-end-end-radius: inherit;
+    }
+
+    @media (min-width: 48rem) {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+    }
+
+    :global(.notification-toggle) {
+      grid-column: 2;
+      justify-self: start;
+      min-inline-size: 9.5rem;
+
+      @media (min-width: 48rem) {
+        grid-column: auto;
+      }
+    }
+  }
+
+  // Hidden list items need an explicit rule because grid display overrides the hidden attribute
+  .notification-item[hidden],
+  .notification-list[hidden] {
+    display: none;
+  }
+
+  .notification-icon {
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background-color: light-dark(var(--color-neutral-300), var(--color-neutral-700));
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+  }
+
+  .unread-label {
+    margin-inline-end: var(--space-3xs);
+  }
+
+  .notification-meta {
+    margin-block-start: var(--space-3xs);
+  }
+
+  .notifications-empty {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: var(--space-s);
+    margin-block-start: var(--space-s);
+    border: 2px dashed light-dark(var(--color-neutral-600), var(--color-neutral-700));
+    border-radius: var(--radius-l);
+    padding: var(--space-xl) var(--space-m);
+    min-block-size: 18rem;
+    text-align: center;
+
+    &[hidden] {
+      display: none;
+    }
+
+    p {
+      max-inline-size: 42ch;
+    }
+  }
+
+  .empty-icon {
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: light-dark(var(--color-primary-100), var(--color-neutral-800));
+    inline-size: 5rem;
+    block-size: 5rem;
+    color: var(--link-color);
+  }
+</style>
