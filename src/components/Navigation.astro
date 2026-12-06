@@ -145,6 +145,9 @@ const user = {
 
   const isMobileMenuOpen = () => getMobileElements()?.button.getAttribute('aria-expanded') === 'true'
 
+  const isInOpenLauncher = (target: EventTarget | null) =>
+    target instanceof Element && Boolean(target.closest('dialog.launcher[open]'))
+
   document.addEventListener('astro:page-load', () => {
     const elements = getMobileElements()
     if (!elements) return
@@ -159,6 +162,8 @@ const user = {
       const nextTarget = event.relatedTarget as Node | null
       if (!isMobileMenuOpen() || !nextTarget) return
       if (button.contains(nextTarget) || navigation.contains(nextTarget)) return
+      // The launcher restores focus to its trigger, so keep that trigger visible.
+      if (isInOpenLauncher(nextTarget)) return
       setMobileMenu(false)
     }
 
@@ -168,6 +173,8 @@ const user = {
 
   document.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape' || !isMobileMenuOpen()) return
+    // Let Escape dismiss the launcher before closing the menu underneath it.
+    if (isInOpenLauncher(event.target)) return
 
     setMobileMenu(false)
     getMobileElements()?.button.focus()

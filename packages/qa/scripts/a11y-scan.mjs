@@ -61,6 +61,52 @@ async function checkRedirect(context, baseUrl, route, location) {
   assert.equal(response.headers().location, location, `Wrong redirect from ${route}`)
 }
 
+async function checkMobileLauncher(context, baseUrl) {
+  const page = await context.newPage()
+  try {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto(baseUrl + '/', { waitUntil: 'load' })
+    const menuButton = page.locator('.mobile-menu button')
+    const trigger = page.locator('#main-navigation [data-launcher-target]')
+    const dialog = page.locator('dialog.launcher')
+
+    await menuButton.focus()
+    await page.keyboard.press('Enter')
+    for (const dismissal of ['Escape', 'close button', 'backdrop']) {
+      await trigger.focus()
+      await page.keyboard.press('Enter')
+      await dialog.waitFor({ state: 'visible' })
+      assert.equal(await menuButton.getAttribute('aria-expanded'), 'true', 'Launcher opening closed the menu')
+      assert(await dialog.locator('input').evaluate((input) => input === document.activeElement))
+
+      if (dismissal === 'Escape') {
+        await page.keyboard.press('Escape')
+      } else if (dismissal === 'close button') {
+        await dialog.locator('button.close').focus()
+        await page.keyboard.press('Space')
+      } else {
+        await page.mouse.click(1, 1)
+      }
+      await dialog.waitFor({ state: 'hidden' })
+      assert.equal(await menuButton.getAttribute('aria-expanded'), 'true', `${dismissal} closed the menu`)
+      assert(await trigger.isVisible(), `${dismissal} hid the launcher trigger`)
+      assert(await trigger.evaluate((button) => button === document.activeElement), `${dismissal} lost trigger focus`)
+    }
+
+    await page.keyboard.press('Escape')
+    assert.equal(await menuButton.getAttribute('aria-expanded'), 'false')
+    assert(await menuButton.evaluate((button) => button === document.activeElement), 'Menu close lost button focus')
+
+    await page.keyboard.press('Enter')
+    await page.keyboard.press('Tab')
+    assert(await trigger.evaluate((button) => button === document.activeElement), 'Tab did not reach launcher')
+    await page.locator('main').focus()
+    assert.equal(await menuButton.getAttribute('aria-expanded'), 'false', 'Focus leaving navigation kept menu open')
+  } finally {
+    await page.close()
+  }
+}
+
 async function scanScheme(browser, baseUrl, routes, colorScheme) {
   const context = await browser.newContext({ colorScheme, reducedMotion: 'reduce', userAgent: USER_AGENT })
   const failures = []
@@ -91,6 +137,7 @@ async function scanScheme(browser, baseUrl, routes, colorScheme) {
     const cookie = (await context.cookies()).find((entry) => entry.name === 'auth-token')
     assert(cookie?.httpOnly && cookie.sameSite === 'Strict', 'Login did not set the expected demo cookie')
     await checkRedirect(context, baseUrl, '/login', '/')
+    await checkMobileLauncher(context, baseUrl)
     for (const route of protectedRoutes) failures.push(...(await scanPage(context, baseUrl, route, colorScheme)))
 
     await checkRedirect(context, baseUrl, '/logout', '/login')
@@ -145,6 +192,7 @@ async function main() {
   console.log(
     '✔ Demo auth: anonymous redirects, invalid login, UI login, authenticated routes, cookie flags, and logout',
   )
+  console.log('✔ Mobile launcher: keyboard opening, dismissal, focus restoration, and menu closing (light/dark)')
 }
 
 main().catch((error) => {
