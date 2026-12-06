@@ -38,7 +38,11 @@ const viteConfig = {
 // https://astro.build/config
 export default defineConfig({
   output: 'server',
-  adapter: netlify(),
+  adapter: netlify({
+    devFeatures: {
+      edgeFunctions: false,
+    },
+  }),
   compressHTML: true,
   site: 'https://accessible-astro-dashboard.incluud.dev',
   integrations: [icon({ iconDir: 'src/assets/img' }), mdx()],
