@@ -79,6 +79,11 @@ async function checkMobileLauncher(context, baseUrl) {
       assert.equal(await menuButton.getAttribute('aria-expanded'), 'true', 'Launcher opening closed the menu')
       assert(await dialog.locator('input').evaluate((input) => input === document.activeElement))
 
+      // Wait for native dialog cleanup before opening it again in the next case.
+      await dialog.evaluate((element) => {
+        element.dataset.qaClosed = 'false'
+        element.addEventListener('close', () => (element.dataset.qaClosed = 'true'), { once: true })
+      })
       if (dismissal === 'Escape') {
         await page.keyboard.press('Escape')
       } else if (dismissal === 'close button') {
@@ -87,6 +92,7 @@ async function checkMobileLauncher(context, baseUrl) {
       } else {
         await page.mouse.click(1, 1)
       }
+      await page.locator('dialog.launcher[data-qa-closed="true"]').waitFor({ state: 'attached' })
       await dialog.waitFor({ state: 'hidden' })
       assert.equal(await menuButton.getAttribute('aria-expanded'), 'true', `${dismissal} closed the menu`)
       assert(await trigger.isVisible(), `${dismissal} hid the launcher trigger`)
