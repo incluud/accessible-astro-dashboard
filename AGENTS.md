@@ -130,6 +130,12 @@ The scan exercises development SSR, not the built Netlify functions. Keep `npm r
 
 The workflow has read-only repository permissions, cancels superseded runs for the same ref, and limits the job to 20 minutes. The accessibility script manages its own local server and demo login; no deployment or authentication secrets are required.
 
+### Release Automation
+
+`.github/workflows/prepare_releases.yml` follows the Starter's draft-release workflow. Pushes to `main` and manual dispatch check out full Git history, generate notes with git-cliff (`--unreleased --verbose`) using `cliff.toml`, remove the previous rolling `latest` tag, and prepare a draft **Next Release** targeting the triggering commit.
+
+The workflow requires `contents: write` for release and tag operations and cancels superseded preparation runs. Publishing remains a manual action. Do not trigger the workflow, push tags, or publish a release as part of local validation unless explicitly requested.
+
 ## Code Style Guidelines
 
 ### TypeScript

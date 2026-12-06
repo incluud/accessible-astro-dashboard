@@ -77,6 +77,10 @@ This checks development SSR behavior. Run `npm run build` separately to verify t
 
 GitHub Actions runs these checks on pull requests, pushes to `main`, and manual dispatch. The CI workflow uses the pinned Node version, a clean npm install, formatting, linting, type and dependency checks, the Netlify build, and the authenticated SSR accessibility scan with Chromium.
 
+## Release preparation
+
+Pushes to `main` and manual dispatch run `.github/workflows/prepare_releases.yml`. The workflow uses git-cliff and `cliff.toml` to generate unreleased notes from the Git history, then prepares a draft **Next Release** for the rolling `latest` tag at the triggering commit. It removes the previous `latest` tag before preparing the draft. Review the notes and publish the release manually when ready; the workflow does not publish it automatically.
+
 ## Demo authentication
 
 Open `/login` after starting the development server and use:
